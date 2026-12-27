@@ -1,0 +1,1595 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Rotated Cubes Attain Sharp Rates for Entropy Deficit Loss Under Projection and Entropy Gain Under Subgaussian Noise},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\one}{\mathbf 1}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Law}{Law}
+
+\title[Projections and Entropy Changes of Isotropic Log-Concave Laws]{Rotated Cubes Attain Sharp Rates for Entropy Deficit Loss Under Projection and Entropy Gain Under Subgaussian Noise}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52A23; Secondary 60E15, 94A17, 49Q22}
+\keywords{isotropic log-concave distribution, projection volume, differential entropy, Wasserstein continuity, subgaussian noise, stochastic localization}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25681778}{December 27, 2026, 11:00 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/SBGJD.LFLKZ}{mathpreprints.org/SBGJD.LFLKZ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $X$ have an isotropic log-concave density $f$ on $\mathbb R^n$,
+taken to be upper semicontinuous.
+We show that the integral of the supremum of $f$ along the fibers of
+any orthogonal projection of codimension $k$ ($1\le k\le n$) is at most
+$(C\sqrt{n/k})^k$ for an absolute constant $C$. Consequently projection decreases the entropy
+deficit relative to the standard Gaussian by at most
+$(k/2)\log(n/k)+Ck$. Rotated cubes require the coefficient $1/2$.
+We determine up to absolute factors the modulus of continuity of
+entropy in every Wasserstein distance $W_p$, uniformly for
+$1\le p\le\infty$. In particular the sharp exponent for the entropy
+per coordinate in $W_2/\sqrt n$ is $2/3$. We also determine the
+order of the largest entropy gain from independent subgaussian noise for each
+prescribed matrix bound on its log moment generating function.
+Gaussian noise on rotated cubes realizes the order for every spectrum.
+The proof uses a boundary inequality for linear vector fields applied
+to the convex body of pairs of points in a common fiber.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/SBGJD.LFLKZ}{mathpreprints.org/SBGJD.LFLKZ} and \href{https://github.com/david44hello/paper_isotropic_log_concave_projection_entropy/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-27, 11:00 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25681778}{doi:10.5281/zenodo.25681778} (latest \href{https://doi.org/10.5281/zenodo.25681777}{25681777}) \textperiodcentered{} \href{https://github.com/david44hello/paper_isotropic_log_concave_projection_entropy/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_isotropic_log_concave_projection_entropy/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+\begin{itemize}
+\item We bound the projection-to-volume ratio of every projection of an isotropic
+convex body, and more generally the integral of the functional projection (shadow)
+of an isotropic log-concave density, in terms of the number of deleted dimensions.
+This yields the sharp leading term for the loss of Gaussian entropy
+deficit.
+\item We determine the order of the largest entropy difference within a
+given transport distance between isotropic log-concave laws. For $n>1$,
+the two powers on either side of $1/n$ differ precisely when $p\ne2$.
+We also treat
+displacements confined to a prescribed subspace.
+\item We give sharp orders for entropy gain under matrix constraints
+on independent noise and on the displacement in a coupling. The two
+answers have different dependence on small eigenvalues.
+\end{itemize}
+
+A random vector is isotropic if it has mean zero and identity
+covariance; we call a convex body isotropic if the uniform law on it is
+isotropic (in particular, the variance-one cube $[-\sqrt{3},\sqrt{3}]^n$
+is isotropic). A law is even if it is symmetric about the origin, and
+$\preceq$ denotes the Loewner order on symmetric matrices.
+We use upper semicontinuous log-concave densities
+$f=e^{-V}$, allowing $V=+\infty$. All logarithms are natural and
+$h(X)=-\int f\log f$ is differential entropy, with $0\log0=0$.
+For isotropic $X$ put
+$D(X)=n\log(2\pi e)/2-h(X)$, its relative entropy to the standard
+Gaussian. In dimension zero take both entropies to be zero.
+We write $P_E$ for orthogonal projection onto a subspace $E$.
+Constants $c,C>0$ are absolute and may change between occurrences.
+We write $\asymp$ for bounds in both directions up to absolute
+positive factors.
+
+\paragraph{Projection.}
+Let $X$ have an isotropic log-concave density $f$.
+Let $F$ be any $k$-plane in $\R^n$, $1\le k\le n$, and put
+$E=F^\perp$. The density of $P_E X$ is obtained by integration
+over $F$. Replacing the integral by a supremum gives the functional
+projection, or shadow. Theorem~\ref{th:profile} and
+Corollary~\ref{cor:loss} give
+\begin{align}
+ \int_E\sup_{z\in F} f(y+z)\,dy&\le (C\sqrt{n/k})^k,
+ \label{eq:intro-shadow}\\
+ 0\le D(X)-D(P_E X)&\le\tfrac k2\log(n/k)+Ck .
+ \label{eq:intro-loss}
+\end{align}
+For the uniform law on a body $K$, the left side of
+\eqref{eq:intro-shadow} equals $|P_E K|/|K|$, using Lebesgue measure
+in the indicated spaces. On the variance-one cube, deleting a unit
+diagonal from each of $k$ disjoint blocks of $\lfloor n/k\rfloor$
+coordinates gives at least $(c\sqrt{n/k})^k$ in
+\eqref{eq:intro-shadow} and at least $(k/2)\log(n/k)-Ck$ in
+\eqref{eq:intro-loss}. See Proposition~\ref{prop:cube}, leaving any
+unused coordinates unchanged.
+
+The functional Rogers--Shephard inequality
+\cite[Theorem~1.1]{RS} controls the shadow integral times a
+complementary section integral in terms of the peak and the mass.
+In the body case it yields the classical binomial factor.
+For example, for a symmetric isotropic body and $k=1$ the central
+chord has length at least two by the variance condition in every
+direction and the supporting half-space description of $K$.
+The section comparison then gives $n/2$ for the projection ratio,
+whereas \eqref{eq:intro-shadow} gives order $\sqrt n$.
+For estimates on averages over subspaces see
+\cite[Theorem~1.2]{Tziotziou}.
+A related fixed-dimensional estimate is the shift bound of
+De, Long and Servedio \cite[Theorem~34]{DLS}, who already reduce
+shifts to the integral of line maxima \cite[Claim~35]{DLS}.
+Combining this reduction with \eqref{eq:intro-shadow} yields the
+sharp dimension dependence: for every unit vector $v$,
+\[
+ \int_{\R^n}|f(x+tv)-f(x)|\,dx\le C\sqrt n\, |t| .
+\]
+On each line the integral is at most twice $|t|$ times the supremum,
+by integrating over interval superlevel sets. The order $\sqrt n$
+is necessary, since for a uniform body the limit of the quotient
+by $|t|$ at zero is twice the projection ratio, by integration
+over chords.
+
+\paragraph{Entropy and transport.}
+For isotropic log-concave laws $X,Y$ let
+$\omega_{n,p}(w)$ be the supremum of $|h(X)-h(Y)|$ over such
+pairs with Euclidean $L^p$ Wasserstein distance $W_p(X,Y)\le w$
+(using the essential supremum for $p=\infty$).
+Theorems~\ref{th:modulus} and \ref{th:rank} (with
+Proposition~\ref{prop:transport-sharp}) give, uniformly in
+$n\ge1$ and $1\le p\le\infty$,
+\[
+ \omega_{n,p}(w)\asymp
+ \begin{cases}
+ (nw)^{1/(1+1/p)} & 0\le w\le1/n,\\
+ (nw)^{2/3} & 1/n\le w\le\sqrt n,\\
+ n & w\ge\sqrt n .
+ \end{cases}
+\]
+Here $1/\infty=0$. For example,
+$|h(X)-h(Y)|/n\le C(W_2(X,Y)/\sqrt n)^{2/3}$.
+The one-sided upper estimate for $h(Y)-h(X)$ before the final
+cap only requires $Y$ to have a density and finite first moment.
+
+Polyanskiy and Wu \cite[Proposition~1]{PW} prove a continuity
+estimate under a linear growth bound on the log-density gradient.
+Goldfeld, Greenewald, Nuradha and Reeves \cite[Lemma~1]{GGNR}
+give a one-sided Lipschitz bound using finite Fisher information.
+The present estimates include uniform laws on convex bodies, whose
+densities jump at the boundary. The quadratic transport bound for
+an even law compared with a cube was obtained in
+\cite[Theorem~1.1]{Cube}, together with a stronger one-sided
+bound for a possible entropy shortfall from the cube. We treat
+arbitrary pairs without symmetry. Our bounds do not decide whether
+the cube minimizes entropy among even isotropic log-concave laws.
+
+\paragraph{Noise.}
+For any $k$-dimensional subspace $F\subset\R^n$ ($1\le k\le n$), $t>0$,
+and an independent standard Gaussian $G_F$ on $F$, the supremum over
+isotropic log-concave $X$ of $h(X+\sqrt t\,G_F)-h(X)$ is comparable
+to $k\log(1+\sqrt{nt/k})$, and equals $(k/2)\log(nt/k)+O(k)$ when
+$nt\ge k$ (Corollary~\ref{cor:ranknoise}). Theorem~\ref{th:spectrum} gives the
+corresponding estimate for every spectrum of the matrix bounding
+the log moment generating function, allowing subgaussian noise
+with dependent coordinates. Theorem~\ref{th:disp}
+answers the analogous question for the second moment matrix of the
+displacement under an arbitrary coupling.
+
+\paragraph{Method.}
+We start from the optimized log-concavity argument of Liu, Sun
+and Xiong \cite{LSX} building on \cite{OpenAI}.
+Two opposite translations give a boundary inequality for a constant
+vector. Stochastic localization turns this into a squared estimate
+for linear fields, Theorem~\ref{th:linear}. On the body of pairs of
+points in one fiber the normal components for the midpoint and the
+half difference agree up to sign. The square removes this sign and
+allows the covariance of the half difference to control the error
+of affine prediction. A single auxiliary height for many independent
+copies transfers the result to densities. Finally we integrate
+the projection estimates over level sets to bound the mass of a
+supremum convolution. Different choices of its cost give the noise
+and transport bounds.
+
+\section{A boundary estimate for a constant vector}\label{sec:boundary}
+
+We first control a constant vector at the boundary of a weighted body.
+The linear tilt of the density is essential here, since the bodies in
+the localization argument need not be centered under Lebesgue measure.
+
+\begin{lemma}\label{lem:boundary}
+Let $K\subset\R^n$ be a convex body, $n\ge1$, and let
+\[
+ \rho(x)=Z^{-1}\exp(-x^\top P x/2-b\cdot x),\qquad x\in K,
+\]
+be a probability density with $P$ symmetric positive semidefinite,
+$b\in\R^n$, and normalizing constant $Z$.
+Write $a$ and $C$ for its mean and covariance matrix. With $\nu$ the
+outer unit normal and $dS$ surface measure on $\partial K$,
+we have for every $v\in\R^n$
+\begin{equation}\label{eq:boundary-constant}
+ \int_{\partial K}\frac{(\nu\cdot v)^2}{\nu\cdot(x-a)}\,
+             \rho(x)\,dS(x)
+ \ \le\ v^\top(C^{-1}-P)v .
+\end{equation}
+Here the boundary density is the continuous extension from the interior.
+In dimension one $dS$ is counting measure on the two endpoints.
+\end{lemma}
+
+\begin{proof}
+Translate by $-a$, changing the linear coefficient, so that $a=0$.
+The origin is interior to $K$ since the mean of a full-dimensional
+law on $K$ cannot lie on a supporting hyperplane.
+
+\medskip\noindent\textit{The optimized integral.}
+For a body $D$ containing zero in its interior and a continuous real
+function $g$ on the unit sphere, put
+\[
+ F_P(D)=\inf_{\xi\in\R^n}\log\int_D e^{-x^\top P x/2-\xi\cdot x}\,dx,
+ \qquad
+ W(g)=\bigcap_{|u|=1}\{x:u\cdot x\le e^{g(u)}\}.
+\]
+We use the concavity of $g\mapsto F_P(W(g))$. We detail the input
+from Liu, Sun and Xiong \cite[Section~3.2, pp.~19--21]{LSX},
+who developed the optimized integral for centered bodies using the
+moment-coordinate method of \cite{OpenAI}.
+
+First take $n\ge2$, $P=\Id$ and finitely many unit normals $u_i$ positively
+spanning $\R^n$, with log bounds $g_i$. For even $q\ge 2n+20$ the
+concavity assertion following \cite[(3.17)]{LSX}, from their
+projected variance estimate (3.14), gives concavity in $(g_i)$ of
+\[
+ \inf_{\xi\in\R^n}\log\int_{\R^n}
+ \exp\left(-|x|^2/2-\xi\cdot x-
+           \sum_i(e^{-g_i}u_i\cdot x)_+^q\right)dx .
+\]
+We keep their quadratic coefficient $\epsilon=1$ fixed when passing
+to the limit in $q$, as in \cite[p.~21]{LSX}. Indeed, at fixed bounds the minimizers in $\xi$
+stay bounded. The integral at zero is at most $(2\pi)^{n/2}$, while on
+a fixed small ball about zero all the bases of the powers are at most
+$1/2$. Integration on the part of that ball where
+$-\xi\cdot x$ is at least a fixed positive multiple of $|\xi|$
+gives a lower bound tending to infinity uniformly in $q$.
+Gaussian domination now gives convergence of the integrals along
+every converging sequence of tilts, and hence convergence of the
+minima. This proves concavity for the intersection of the corresponding
+half-spaces. For $n=1$ apply this polytope assertion in dimension
+two to the product with a fixed interval containing zero in its
+interior. The optimized logarithm for the interval adds a constant.
+
+For $P$ positive definite the change of variables $x\mapsto P^{1/2}x$
+only changes the fixed normals, adds constants to their log bounds
+after normalization, and adds a constant to the optimized logarithm.
+For semidefinite $P$ pass from $P+\epsilon\Id$ to $P$ by uniform
+multiplicative comparison of the integrands on the bounded polytope.
+Finally take increasing finite sets of normals containing a fixed
+positively spanning set and having dense union. The polytopes decrease
+to $W(g)$ by continuity. The optimized logarithms decrease to
+$F_P(W(g))$, as is seen by testing any fixed tilt for the upper bound.
+Pointwise limits preserve concavity.
+
+\medskip\noindent\textit{Opposite translations.}
+Write $h(u)=\max_{x\in K} u\cdot x$ and let $X$ have the given law.
+For $z$ near zero set
+\[
+ \Lambda(t)=\log\E e^{t\cdot X},\qquad
+ \Lambda^*(z)=\sup_t\{t\cdot z-\Lambda(t)\}.
+\]
+The minimizing tilt for $K$ is $b$ by centering and convexity, so
+$F_P(K)=\log Z$. Substitution of $x-z$ in the integral for $K-z$,
+with $\xi=b+Pz-t$, gives
+\[
+ F_P(K-z)-F_P(K)=b\cdot z+\tfrac12 z^\top Pz-\Lambda^*(z).
+\]
+Since $\nabla\Lambda(0)=0$ and $D^2\Lambda(0)=C\succ0$, inversion of
+the gradient near zero yields
+$\Lambda^*(z)=z^\top C^{-1}z/2+o(|z|^2)$.
+For small $\delta>0$ define
+\[
+ g_\delta(u)=\tfrac12\log\big(h(u)^2-\delta^2(u\cdot v)^2\big),
+ \qquad D_\delta=W(g_\delta).
+\]
+Thus $g_\delta$ is the average of the log support functions of $K-\delta v$
+and $K+\delta v$. Concavity and the last expansion imply
+\[
+ F_P(D_\delta)-F_P(K)\ge
+       -\tfrac12\delta^2 v^\top(C^{-1}-P)v+o(\delta^2).
+\]
+On the other hand $D_\delta\subset K$, and testing with $b$ gives
+\[
+ F_P(D_\delta)-F_P(K)\le
+ \log\left(1-\int_{K\setminus D_\delta}\rho(x)\,dx\right)
+ \le-\int_{K\setminus D_\delta}\rho(x)\,dx .
+\]
+
+\medskip\noindent\textit{The removed shell.}
+At a regular boundary point $x$, the constraint with $u=\nu(x)$
+excludes $r x$ from $D_\delta$ whenever
+\[
+ \left(1-\delta^2\frac{(\nu\cdot v)^2}{(\nu\cdot x)^2}\right)^{1/2}
+     =:r_\delta(x)<r\le1 .
+\]
+Radial integration with volume element
+$r^{n-1}(\nu\cdot x)\,dr\,dS(x)$ therefore gives
+\[
+ \int_{K\setminus D_\delta}\rho
+ \ \ge\
+ \int_{\partial K}(\nu\cdot x)
+        \int_{r_\delta(x)}^1 \rho(rx)r^{n-1}\,dr\,dS(x).
+\]
+The volume element follows from the Jacobian of $(r,x)\mapsto rx$
+on Lipschitz boundary charts. Since $\nu\cdot x$ is bounded below by
+the radius of an inner ball about zero, multiplication by $2/\delta^2$
+and dominated convergence on the right give the integral in
+\eqref{eq:boundary-constant}. The preceding upper bound on the lost
+mass proves the claim.
+\end{proof}
+
+\section{A boundary estimate for a linear field}\label{sec:linear}
+
+The next step replaces the constant vector in Lemma~\ref{lem:boundary}
+by a field that can vary along a fiber. We write $\|\cdot\|_{\rm F}$
+for the Frobenius norm.
+
+\begin{theorem}\label{th:linear}
+Under the hypotheses and notation of Lemma~\ref{lem:boundary},
+every real $n\times n$ matrix $M$ satisfies
+\begin{equation}\label{eq:linear}
+ \int_{\partial K}
+       \frac{(\nu\cdot M(x-a))^2}{\nu\cdot(x-a)}\,\rho(x)\,dS(x)
+ \le 93\,\|C^{-1/2}M C^{1/2}\|_{\rm F}^2 .
+\end{equation}
+\end{theorem}
+
+For example, on a uniform isotropic body put
+$s(x)=\nu(x)/(\nu(x)\cdot x)$ and
+$d\mu_K(x)=(\nu(x)\cdot x)\,dS(x)/(n|K|)$.
+Then \eqref{eq:linear} says
+$n\int (s(x)\cdot Mx)^2\,d\mu_K(x)\le93\|M\|_{\rm F}^2$.
+In particular taking $M=\Id$ shows why the trace component of the
+field can have a second moment of order one under cone probability.
+
+\paragraph{A density bound.}
+For a full-dimensional log-concave probability density $g$ on $\R^m$
+with covariance $C_g$ we will use
+\begin{equation}\label{eq:pairs-peak}
+ \|g\|_\infty\sqrt{\det C_g}\le C_0^m
+\end{equation}
+for an absolute $C_0$. Indeed, Klartag and Lehec
+\cite[(3), (6)]{KL} give
+$e^{-h(g)}\sqrt{\det C_g}\le C_1^m$ (using the reduction to convex
+bodies, including the non-even case in \cite[Lemma~2.7]{Klartag}).
+The standard passage from entropy to the peak proceeds as follows:
+write $g=\|g\|_\infty e^{-U}$, with $U$
+closed convex of minimum zero at $x_0$, using the upper semicontinuous
+representative. For $s>1$ convexity gives
+$s U(x_0+(x-x_0)/s)\le U(x)$, hence
+$\int e^{-sU}\ge s^{-m}\int e^{-U}$.
+Taking the right derivative at one yields $\int U g\le m$.
+Equivalently one can apply monotone convergence to
+$(1-e^{-(s-1)U})/(s-1)$ against $g$.
+Thus $h(g)\le-\log\|g\|_\infty+m$, proving \eqref{eq:pairs-peak}.
+The boundedness and attainment used here follow from compactness of
+finite sublevels of $-\log g$ with interior, by integrability.
+
+\begin{proof}[Proof of Theorem~\ref{th:linear}]
+First translate and apply the linear map $C^{-1/2}$ to assume
+$a=0$ and $C=\Id$. In fact under $x=a+C^{1/2}y$ the transformed normal
+is $C^{1/2}\nu/|C^{1/2}\nu|$, the new density is
+$\sqrt{\det C}\,\rho(x)$, and
+$dS(y)=|C^{1/2}\nu|\,dS(x)/\sqrt{\det C}$.
+The matrix of the field becomes $C^{-1/2}M C^{1/2}$, so the surface
+integral is unchanged.
+
+\medskip\noindent\textit{Localization.}
+We use Eldan's stochastic localization \cite{Eldan} in the normalization
+of \cite[Definition~4.6, Lemmas~4.7--4.8 and Appendix~A.1]{SZ}.
+We give the details needed to evaluate the density on the boundary.
+For a standard $n$-dimensional Brownian motion $W$ define
+\[
+ d\mu_t(x)=f_t(x)\rho(x)\,dx,\qquad
+ f_t(x)=\frac{\exp(\theta_t\cdot x-x^\top H_t x/2)}
+ {\int_K\exp(\theta_t\cdot y-y^\top H_t y/2)\rho(y)\,dy}
+ \quad (x\in K).
+\]
+Denote expectation under $\mu_t$ by $\E_t$, its mean by $m_t$,
+its covariance by $A_t$, and put $L_t=A_t^{-1}$.
+Unsubscripted $\E$ in this proof averages over the Brownian paths.
+Starting both parameters at zero take
+\[
+ d\theta_t=L_t^{1/2}dW_t+L_tm_t\,dt,\qquad dH_t=L_t\,dt.
+\]
+At finite parameters the moments are smooth by compact support
+and $A_t$ is positive definite by full dimension. Thus we have a unique
+solution up to possible explosion, and we work first up to exits from
+compact parameter sets. Since $H_t\succeq0$, the tilted law still has
+the form in Lemma~\ref{lem:boundary}.
+
+We suppress time subscripts in differentials. At every fixed $x\in K$
+the quotient rule gives
+\begin{equation}\label{eq:tilt-diff}
+ df(x)=f(x)(x-m)^\top L^{1/2}\,dW.
+\end{equation}
+Indeed the numerator divided into its differential gives
+$x^\top L^{1/2}dW+x^\top Lm\,dt$ and the denominator gives
+the same expression with $x$ replaced by $m$. The quotient correction
+cancels the drift. Set $\xi=A^{-1/2}(x-m)$ and
+$S_i=\E_t[\xi_i\xi\xi^\top]$. Integrating \eqref{eq:tilt-diff}
+against coordinates and their products, subtracting $d(mm^\top)$
+in the covariance formula, and using $AL=\Id$, we obtain
+\begin{align}
+ dm&=A^{1/2}dW,\nonumber\\
+ dA&=A^{1/2}\left(\sum_i S_i\,dW_i-\Id\,dt\right)A^{1/2},
+ \label{eq:cov-evolution}\\
+ dL&=L^{1/2}\left(-\sum_i S_i\,dW_i+
+                  \left(\Id+\sum_i S_i^2\right)dt\right)L^{1/2}.
+ \nonumber
+\end{align}
+All integrands in the stochastic interchange are bounded on the
+stopped intervals. The last line uses
+$dL=-L\,dA\,L+L\,dA\,L\,dA\,L$.
+
+By Letwin's quadratic variance inequality
+\cite[Theorem~1.2 and proof of Theorem~1.1]{Letwin}
+(see also \cite[Lemma~4.8]{SZ}),
+\begin{equation}\label{eq:third}
+ \sum_i S_i^2\preceq 8\Id .
+\end{equation}
+Indeed $\xi$ is isotropic log-concave under $\mu_t$ and
+$\sum_i |S_i u|^2=\|\E_t[(u\cdot\xi)\xi\xi^\top]\|_{\rm F}^2$
+by symmetry of the third moments. Pairing the matrix in this norm
+against a symmetric matrix $B$ gives the covariance of $u\cdot\xi$
+and $\xi^\top B\xi$. Its square is bounded by
+$|u|^2\Var_t(\xi^\top B\xi)\le 8|u|^2\|B\|_{\rm F}^2$.
+
+\medskip\noindent\textit{Integrability and boundary values.}
+Put $T=\tr L$. Its drift is at most $9T$ and its quadratic variation
+rate is at most $8T^2$, since
+\[
+ \sum_i (\tr(L S_i))^2\le T\sum_i\tr(L S_i^2)\le8T^2 .
+\]
+Consequently for a compact exit time $\tau$ and any integer $p\ge1$,
+It\^o's formula and Gronwall's inequality give
+\[
+ \E T_{t\wedge\tau}^p\le n^p\exp\big((9p+4p(p-1))t\big).
+\]
+In particular the probability of reaching $T=b>n$ by time $t$ before
+explosion is at most $ne^{9t}/b$, by stopping also at that level and
+exhausting the parameter space. Before reaching it, $L$ and $m$ are
+bounded, the latter by the support radius. Thus the drifts and
+quadratic variation rates of the parameters are bounded. By the
+martingale maximal inequality, the probability of exiting arbitrarily
+large parameter balls by time $t$ before reaching that level is zero.
+Letting $b$ increase proves nonexplosion. Fatou's lemma gives the
+same moment bound at deterministic times.
+
+For each fixed $x\in K$, \eqref{eq:pairs-peak} applied to $f_t\rho$
+gives
+\[
+ f_t(x)\le \frac{C_0^n\sqrt{\det L_t}}{\min_K\rho}
+          \le \frac{C_0^n T_t^{n/2}}{\min_K\rho}.
+\]
+This holds even at $x\in\partial K$ by continuity from within.
+The moment bounds, compact support and boundedness of $A_t$ therefore
+make the stochastic integrals in $df(x)$ and $d(f(x)m)$ square
+integrable on every finite interval. The first drift vanishes and
+the second equals $f(x)(x-m)$ by \eqref{eq:cov-evolution}.
+Taking expectations and solving the resulting linear equation gives
+\begin{equation}\label{eq:boundary-mean}
+ \E f_t(x)=1,\qquad
+ \E[f_t(x)m_t]=(1-e^{-t})x\qquad(x\in K).
+\end{equation}
+
+\medskip\noindent\textit{Two quadratic estimates.}
+We will use $v=Mm$ as a constant vector for the tilted law.
+To bound its cost set
+\[
+ N=L^{1/2}MA^{1/2},\qquad R=\tr(L M A M^\top)=\|N\|_{\rm F}^2,
+ \qquad z=L^{1/2}v,\qquad J=v^\top L v.
+\]
+Compute the drifts directly in the expressions involving $L,A,v$
+(for related inverse-covariance evolutions of Appell energies, see
+\cite[Lemma~4.12]{SZ}).
+For $R$ the drift from $dL$ is at most $9R$ and that from $dA$
+equals $-R$. The mixed term is bounded above by
+\[
+ -\sum_i\tr(S_i N S_i N^\top)
+ \le\tfrac12\sum_i\left(\|S_i N\|_{\rm F}^2+
+                          \|N S_i\|_{\rm F}^2\right)\le8R
+\]
+by \eqref{eq:third}. Thus the drift of $R$ is at most $16R$.
+Since $dv=M A^{1/2}dW$, the drift of $J$ is
+\[
+ J+\sum_i |S_i z|^2+R-2\sum_i\langle S_i z,N e_i\rangle
+ =J+\sum_i |S_i z-N e_i|^2\le17J+2R
+\]
+with $e_i$ the standard coordinate vectors. Here the negative cross
+term comes from the two products of $dv$ with $dL$.
+Initially $R_0=\|M\|_{\rm F}^2$ and $J_0=0$. We obtain
+\begin{equation}\label{eq:mixed}
+ \E R_t\le e^{16t}R_0,\qquad
+ \E J_t\le2e^{17t}(1-e^{-t})R_0 .
+\end{equation}
+Indeed, up to a compact exit time one may bound both drift upper
+bounds by the same expressions with stopped variables, by
+nonnegativity. Apply Gronwall first to $R$ and then to $J$, and use
+Fatou's lemma as the stopping times tend to infinity.
+
+\medskip\noindent\textit{Averaging on the boundary.}
+Apply Lemma~\ref{lem:boundary} for each realization at time $t>0$
+and discard the nonpositive contribution of $-(P+H_t)$. This gives
+\[
+ \int_{\partial K} f_t(x)
+       \frac{(\nu\cdot M m_t)^2}{\nu\cdot(x-m_t)}\rho(x)\,dS(x)
+       \le J_t .
+\]
+At each regular boundary point the denominator is positive, as $m_t$
+is interior. Weighted Cauchy--Schwarz and \eqref{eq:boundary-mean} give
+\[
+ \E\left[f_t(x)\frac{(\nu\cdot M m_t)^2}{\nu\cdot(x-m_t)}\right]
+ \ge\frac{(\E[f_t(x)\,\nu\cdot M m_t])^2}
+           {\E[f_t(x)\,\nu\cdot(x-m_t)]}
+ =\frac{(1-e^{-t})^2}{e^{-t}}\frac{(\nu\cdot M x)^2}{\nu\cdot x}.
+\]
+By Tonelli's theorem and \eqref{eq:mixed} we obtain
+\eqref{eq:linear} with constant $2e^{16t}/(1-e^{-t})$.
+Taking $e^{-t}=16/17$ gives $34(17/16)^{16}<34e<93$.
+\end{proof}
+
+\section{Two points in the same fiber}\label{sec:pairs}
+
+Let $K\subset\R^d\times\R^k$ be a convex body with $d\ge0$, $k\ge1$,
+$n=d+k$, and write $B$ for its projection onto $\R^d$. Put
+$K_y=\{z:(y,z)\in K\}$ and $w(y)=|K_y|$, with volume taken in $\R^k$.
+Let $P$ be a probability on $B$ with density proportional to
+$\exp(-b\cdot y)$ for some $b\in\R^d$. When $d=0$, take $|B|=1$
+and use unit mass on the one-point base.
+Define $M_j=\int_B w^j\,dP$ and use the joint probability
+\[
+ d\mathbb P(y,z)=M_1^{-1}\mathbf1_K(y,z)\,dP(y)\,dz .
+\]
+For $(Y,Z)$ of this law, let $\Sigma$ be the covariance of the
+residual after the best affine prediction of $Z$ from $Y$.
+It is the Schur complement of the base covariance, and for $d=0$
+it is simply $\Cov Z$. For every affine $\ell$ we have
+$\Cov(Z-\ell(Y))\succeq\Sigma$ by orthogonality of the residual.
+
+\begin{theorem}\label{th:pairs}
+With an absolute constant $C$,
+\begin{equation}\label{eq:pairs-bound}
+ (\det\Sigma)^{1/(2k)}\le C\sqrt{n/k}\,M_1^{1/k}.
+\end{equation}
+In particular for uniform $P$ and isotropic $K$,
+$|B|/|K|\le(C\sqrt{n/k})^k$.
+\end{theorem}
+
+\begin{proof}
+We use the peak estimate \eqref{eq:pairs-peak}.
+We first record the volume moment bounds
+\begin{equation}\label{eq:pairs-moments}
+ M_1^2\le M_2\le C^k M_1^2,\qquad M_3\le C^k M_1^3.
+\end{equation}
+Indeed $r=w^{1/k}$ is concave on $B$ by Brunn--Minkowski.
+Hence $P(r\ge tM_1^{1/k})$ is log-concave in $t\ge0$ by
+Pr\'ekopa's theorem. It equals one at zero and is at most
+$e^{-k}$ at $e$ by Markov's inequality. Extending this logarithmic
+chord gives the upper bound $\exp(-kt/e)$ for $t\ge e$.
+For $j=2,3$, integration of the tail bounds $M_j/M_1^j$ by
+$e^{jk}+(e/k)^{jk}(jk)!$. Jensen gives the lower bound.
+
+\medskip\noindent\textit{The midpoint and half difference.}
+Consider the convex body
+\[
+ \mathcal K=\{(y,u,z):u+z\in K_y,\ u-z\in K_y\}
+\]
+with probability density $\rho$ proportional to $\exp(-b\cdot y)$
+on $\mathcal K$. Given the base point, $U+Z_0$ and $U-Z_0$ are
+independent uniforms on its fiber, where $(Y_0,U,Z_0)$ has density
+$\rho$. The base distribution is $w^2dP/M_2$, since
+$(u,z)\mapsto(u+z,u-z)$ has absolute determinant $2^k$.
+Reflection in $z$ gives $\E Z_0=0$ and zero cross covariance with
+$(Y_0,U)$. Put $B_0=\Cov Z_0$ and let $A$ be the residual covariance
+of $U$ after its best affine prediction $\ell(Y_0)$. Both matrices
+are positive definite.
+
+For surface-almost every boundary point $x=(y,u,z)$ of $\mathcal K$
+its unit outer normal satisfies $\nu_u=\nu_z$ or $\nu_u=-\nu_z$.
+Indeed one of $(y,u+z)$ and $(y,u-z)$ belongs to $\partial K$.
+Pull back a supporting normal at that point by the corresponding
+surjective linear map. At a regular point of $\mathcal K$ this
+nonzero vector gives the unique normal direction, including when
+both points belong to $\partial K$.
+
+Let $a$ be the mean under $\rho$. For any $k\times k$ matrix $T$ use
+the field $(0,Tz,0)$ in Theorem~\ref{th:linear}. It vanishes at $a$.
+The squared Frobenius norm in covariance identity coordinates is
+$\tr(A^{-1}T B_0 T^\top)$, since the $u,u$ block of the inverse
+covariance is $A^{-1}$. Also by the divergence theorem,
+\[
+ \int_{\partial\mathcal K}\nu\cdot(x-a)\rho\,dS=n+k,\qquad
+ \int_{\partial\mathcal K}\nu_z\cdot Tz\,\rho\,dS=\tr T.
+\]
+The first identity uses centering of $y-\E Y_0$ in the term from
+differentiating the weight. Thus Cauchy--Schwarz and the equality
+of the squared normal pairings give
+\[
+ (\tr T)^2\le
+ (n+k)\int_{\partial\mathcal K}
+     \frac{(\nu_u\cdot Tz)^2}{\nu\cdot(x-a)}\rho\,dS
+ \le 93(n+k)\tr(A^{-1}T B_0 T^\top).
+\]
+Taking $T=A B_0^{-1}$ yields
+\begin{equation}\label{eq:pairs-trace}
+ \tr(A B_0^{-1})\le93(n+k).
+\end{equation}
+
+\medskip\noindent\textit{Volume and covariance.}
+The density of $Z_0$ at $z$ is
+$2^k\int |(K_y-z)\cap(K_y+z)|\,dP(y)/M_2$.
+It is even and log-concave, with peak $2^k M_1/M_2$ at zero.
+The formula is continuous there by continuity of translations
+in $L^1$ on each positive-volume fiber and dominated convergence.
+By \eqref{eq:pairs-peak} and \eqref{eq:pairs-moments},
+\[
+ \sqrt{\det B_0}\le C^k M_1 .
+\]
+The density ratio of $(Y_0,U+Z_0)$ against $\mathbb P$ is
+$w(Y_0)M_1/M_2$. By Jensen its relative entropy is at most
+$\log(M_3M_1/M_2^2)\le Ck$. Apply data processing under
+$(y,z)\mapsto z-\ell(y)$. The residual $U+Z_0-\ell(Y_0)$ has
+covariance $A+B_0$, whereas $Z-\ell(Y)$ has covariance at least
+$\Sigma$. Both laws are log-concave. The peak bound for the latter
+and the Gaussian entropy upper bound for the former give
+\[
+ \tfrac12\log\det\Sigma-Ck
+ \le h(U+Z_0-\ell(Y_0))
+ \le \tfrac k2\log(2\pi e)+\tfrac12\log\det(A+B_0).
+\]
+Finally the arithmetic-geometric mean inequality on
+$\Id+B_0^{-1/2}A B_0^{-1/2}$ and \eqref{eq:pairs-trace} yield
+\[
+ \sqrt{\det\Sigma}\le C^k\sqrt{\det B_0}
+             \big(1+93(n+k)/k\big)^{k/2}.
+\]
+This proves \eqref{eq:pairs-bound}. For the last assertion
+$M_1=|K|/|B|$ and $\Sigma=\Id$.
+\end{proof}
+
+\section{Projection of a density and sharpness}\label{sec:profile}
+
+\begin{theorem}\label{th:profile}
+Let $(Y,Z)$ have an isotropic log-concave density $f$ on
+$\R^d\times\R^k$, $n=d+k$, $1\le k\le n$. Use the upper
+semicontinuous representative. Then
+\begin{equation}\label{eq:profile-bound}
+ R:=\int_{\R^d}\sup_{z\in\R^k} f(y,z)\,dy
+ \le (C\sqrt{n/k})^k
+\end{equation}
+with an absolute constant $C$.
+\end{theorem}
+
+\begin{proof}
+Write $f=e^{-V}$ with $V$ closed convex, allowing $+\infty$.
+We use the elementary bound $f(x)\le C_f e^{-c_f|x|}$ with
+constants depending on the density. Indeed a finite sublevel of $V$
+with interior is bounded by integrability, and a supporting affine
+minorant bounds $V$ below on that sublevel. Convexity along rays
+from an interior point with strictly smaller value then gives
+linear growth outside a ball. Thus $R$ is finite and
+$\E V(Y,Z)^2<\infty$, the latter by comparison of $V^2e^{-V}$
+with a constant times $e^{-V/2}$.
+
+Take $N$ copies and use one common height $s$, retained in the base.
+Consider the set
+\[
+ s\ge \sum_{i=1}^N V(y_i,z_i)
+\]
+with weight $e^{-s}$, and first cut it off at $s\le j$.
+For large $j$ this is a convex body. Use Theorem~\ref{th:pairs}
+with base $(y_1,\ldots,y_N,s)$, vertical dimension $Nk$, and base
+weight proportional to $e^{-s}$. As $j\to\infty$ the unnormalized
+integrals on the body and its base tend to $1$ and $R^N$,
+respectively. For the second limit minimize the sum of potentials
+separately in each $z_i$ and then integrate in $s$. Finite minima
+are attained by the growth bound. Hence $M_1\to R^{-N}$.
+
+In the limit the pairs $(Y_i,Z_i)$ are independent copies of $(Y,Z)$.
+The height is
+\[
+ S=\sum_i V(Y_i,Z_i)+L ,
+\]
+where $L$ is an independent exponential
+of mean one. All second moments converge under the truncations, so
+the residual covariance converges to the Schur complement $\Sigma_N$
+for this law. Regressing the height first on the $Y_i$ gives residual
+variance $v_N\le1+N\Var V(Y,Z)$. Regressing also on the $Z_i$ gives
+variance at least one by independence of $L$. Since the concatenated vertical variable has covariance $\Id$ and
+zero covariance with the $Y_i$, after regressing on the $Y_i$ the
+joint covariance of the vertical variable and residual height has
+block form $\bigl(\begin{smallmatrix}\Id & c_N\\ c_N^\top & v_N\end{smallmatrix}\bigr)$
+with $v_N-|c_N|^2\ge1$ by independence of $L$. Hence
+\[
+ \Sigma_N=\Id-\frac{c_N c_N^\top}{v_N},\qquad
+ \det\Sigma_N=\frac{v_N-|c_N|^2}{v_N}\ge\frac{1}{v_N} .
+\]
+Thus \eqref{eq:pairs-bound} implies
+\[
+ (1+N\Var V(Y,Z))^{-1/(2Nk)}
+ \le C\sqrt{\frac{Nn+1}{Nk}}\,R^{-1/k}.
+\]
+Let $N$ tend to infinity to obtain \eqref{eq:profile-bound}.
+\end{proof}
+
+\begin{corollary}\label{cor:loss}
+For an isotropic vector $X$ write
+$D(X)=(\dim X)\log(2\pi e)/2-h(X)$, with $D=0$ in dimension zero.
+In the setting of Theorem~\ref{th:profile},
+\[
+ 0\le D(Y,Z)-D(Y)\le \tfrac k2\log(n/k)+Ck .
+\]
+\end{corollary}
+\begin{proof}
+Let $g$ be the density of $Y$. The expected peak of the conditional
+density of $Z$ is $R$, by dividing $f(y,\cdot)$ by $g(y)$ where the
+latter is positive. Exceptional base points on the boundary are
+Lebesgue null. Jensen and the bound of entropy by minus the logarithm
+of the peak give $h(Z\mid Y)\ge-\log R$. The upper bound
+$h(Z\mid Y)\le h(Z)\le k\log(2\pi e)/2$ gives the other sign.
+\end{proof}
+
+\begin{proposition}\label{prop:cube}
+For positive integers $k,m$ with $n=km$ there is an orthogonal
+projection deleting $k$ coordinates of a rotated variance-one cube
+whose uniform law $(Y,Z)$ satisfies, in the notation of
+Theorem~\ref{th:profile} and Corollary~\ref{cor:loss},
+\[
+ R=(\sqrt{m/12})^k,\qquad
+ D(Y,Z)-D(Y)=\tfrac k2\log m+O(k).
+\]
+\end{proposition}
+\begin{proof}
+Use $k$ disjoint blocks of $m$ coordinates and delete the unit diagonal
+direction in each block. In one block the projected volume is the sum
+of the projected areas of the $m$ positive facets, since their images
+cover the projection and overlap only on null sets. The projection
+factor on each is $1/\sqrt m$, so the volume ratio is $\sqrt{m/12}$.
+The formula for $R$ follows by products.
+
+Conditionally on the projection in one block, the diagonal coordinate
+is uniform on an interval of length $2\sqrt{3m}(1-\mathcal R)$,
+where $\mathcal R$ is the range of $m$ independent uniforms rescaled to
+$[0,1]$. Indeed the projection fixes all coordinate differences, and
+the allowed common translations run from first contact with the lower
+faces to first contact with the upper faces. For $m\ge2$ the range
+has density $m(m-1)r^{m-2}(1-r)$ on $[0,1]$, by choosing the minimum
+and maximum. Integration, or differentiation of the beta integral,
+gives $\E\log(1-\mathcal R)=1-\sum_{j=1}^m 1/j$, also valid for $m=1$.
+Thus the conditional entropy per block is
+$\log(2\sqrt{3m})+1-\sum_{j=1}^m 1/j$. Summing proves the claim.
+\end{proof}
+
+\section{Entropy gain under independent noise}\label{sec:heat}
+
+We first convert the projection estimate into an integral bound.
+Let $f=e^{-V}$ be an isotropic log-concave density in $\R^n$ with
+its upper semicontinuous representative. For a positive definite
+matrix $\Gamma$ define
+\[
+ Q_\Gamma(y)=\sup_{x\in\R^n} f(x)
+          \exp\big(-|\Gamma^{-1/2}(y-x)|^2/4\big).
+\]
+This extends the squared-distance comparison density for the cube
+in \cite[Section~7, p.~10]{Cube} to an arbitrary isotropic
+log-concave reference density.
+The supremum is attained by the exponential decay of $f$ and upper
+semicontinuity. The envelope is measurable, for instance by taking
+successive suprema over compact balls.
+
+\begin{lemma}\label{lem:envelope}
+For an absolute constant $C$,
+\begin{equation}\label{eq:envelope}
+ \log\int_{\R^n} Q_\Gamma(y)\,dy\le C\sqrt{n\tr\Gamma}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $K_a=\{V\le a\}$, let $E=\Gamma^{1/2}B_2^n$ with $B_2^n$ the
+Euclidean unit ball, and take a nonnegative variable $R$ with
+$\Pr(R\ge r)=\exp(-r^2/4)$ for $r\ge0$. We have
+\begin{equation}\label{eq:heat-layer}
+ \int Q_\Gamma\le
+ \int_{\inf V}^\infty e^{-a}\,\E |K_a+R E|\,da .
+\end{equation}
+Indeed for fixed $y$ and any $x$ with $V(x)<\infty$, the condition
+$y\in K_a+rE$ holds throughout the region
+$a\ge V(x)$, $r\ge|\Gamma^{-1/2}(y-x)|$. Its measure under
+$e^{-a}da$ times the law of $R$ is at least the mass of this region,
+namely the expression tested at $x$ in $Q_\Gamma$. Take the supremum
+and integrate in $y$. The membership condition is measurable by closedness
+of $V$ and compactness of its sublevels.
+
+Here is the volume expansion used in \eqref{eq:heat-layer}.
+Take independent centered Gaussian vectors $g_1,\ldots,g_n$ of
+covariance $\Gamma$, independent of $R$. For each $j$ let $L_j$ be the
+span of the first $j$ vectors and $v_j$ their $j$-dimensional
+parallelepiped volume. Write $P_{L_j^\perp}$ for orthogonal
+projection. For any convex body $K$ and $r\ge0$,
+\begin{equation}\label{eq:heat-segments}
+ |K+rE|=\sum_{j=0}^n\frac{(\sqrt{2\pi}\,r)^j}{j!}
+       \E\big[v_j\,|P_{L_j^\perp}K|_{n-j}\big].
+\end{equation}
+The term at zero is $|K|$, and the projection onto zero dimensions
+has volume one. To prove the formula, use
+\[
+ h_E(u)=|\Gamma^{1/2}u|=\sqrt{\pi/2}\,\E|u\cdot g_1|
+\]
+for the support function. First replace the Gaussian law by a
+finite distribution and $E$ by the corresponding sum of segments
+$\sqrt{\pi/2}[-g,g]$ scaled by their probabilities. Adding $[-w,w]$
+increases the volume of a body by $2|w|$ times its perpendicular
+projection volume by integration on lines. Iterating this identity
+in the successive projection spaces gives the product of the
+orthogonalized lengths, namely $v_j$, for each $j$-element subset.
+The expectation over ordered samples counts each subset $j!$ times,
+with dependent tuples contributing zero. This proves the formula
+for the finite distribution. Approximate each Gaussian by independent
+copies of a finite-valued quantization converging almost surely and
+in first mean, bounded in norm by $1+|g_i|$. The support functions
+converge uniformly on the unit sphere. The summands converge by
+dominated convergence since the projection varies continuously at
+independent tuples, the volume factor tends to zero at rank loss,
+and $v_j$ is bounded by the product of the lengths. This proves
+\eqref{eq:heat-segments}.
+
+The sets $K_a$ are convex bodies for $a>\inf V$, by interpolation
+of an interior ball at some finite level with a minimizer. For every
+fixed $j$-plane $L$ with $j\ge1$, layer integration and
+Theorem~\ref{th:profile} give
+\[
+ \int_{\inf V}^\infty e^{-a}|P_{L^\perp}K_a|_{n-j}\,da
+ =\int_{L^\perp}\sup_{z\in L} f(y+z)\,dy
+ \le (C_0\sqrt{n/j})^j .
+\]
+Write $e_j(\Gamma)$ for the elementary symmetric function of order
+$j$ of the eigenvalues, with $e_0=1$. Cauchy--Binet gives
+\[
+ \E v_j^2=j!\,e_j(\Gamma).
+\]
+Indeed, in an eigenbasis the squared volume is the sum of the
+squared $j$-row minors of the Gaussian column matrix. Each minor
+has expected square $j!$ times the product of the corresponding
+eigenvalues, by expanding the two determinants and using independence.
+Also $\E R^j\le(C_1\sqrt j)^j$, by $\E e^{R^2/8}=2$ and maximization
+of $r^j e^{-r^2/8}$. Thus \eqref{eq:heat-layer} and
+\eqref{eq:heat-segments}, with the projection bound applied for
+each realized subspace, give for every $s>0$
+\begin{align}
+ \int Q_\Gamma
+ &\le\sum_{j=0}^n (C_2\sqrt n)^j
+       \sqrt{\frac{e_j(\Gamma)}{j!}}\nonumber\\
+ &\le \left(e^s\det\big(\Id+C_2^2 n\Gamma/s\big)\right)^{1/2}.
+ \label{eq:noise-det}
+\end{align}
+The term at zero integrates to one. In the last step use
+Cauchy--Schwarz with factors $\sqrt{s^j/j!}$ and
+$\sqrt{(C_2^2 n/s)^j e_j(\Gamma)}$. Taking logarithms, using
+$\log(1+x)\le x$ and setting $s=\sqrt{n\tr\Gamma}$ proves
+\eqref{eq:envelope}.
+\end{proof}
+
+\begin{theorem}\label{th:heat}
+Let $X$ have density $f$ as above. Suppose $W$ is independent of $X$ and
+$\log\E e^{u\cdot W}\le u^\top\Gamma u/2$ for all $u\in\R^n$,
+with $\Gamma$ positive semidefinite. Then
+\begin{equation}\label{eq:noise-gain}
+ 0\le h(X+W)-h(X)\le C\sqrt{n\tr\Gamma}.
+\end{equation}
+In particular let $F$ be a $k$-dimensional subspace, $G_F$ an independent
+standard Gaussian on $F$ and $Y=X+\sqrt t\,G_F$ with $t>0$. For the
+density $g$ of $Y$ put
+$\mathcal I_F(Y)=\E|\nabla_F\log g(Y)|^2$, using derivatives along $F$.
+Then
+\begin{equation}\label{eq:heat-gain}
+ t\,\mathcal I_F(Y)\le 2\big(h(Y)-h(X)\big)\le C\sqrt{nkt}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $Y=X+W$. Its density is bounded by $\sup f$ and it has finite
+second moment, hence finite entropy. The conditional densities of $Y$
+given $W$ are translates of $f$, so the mutual information satisfies
+$I(W;Y)=h(Y)-h(X)$ even when $W$ has no density.
+
+First take $\Gamma$ positive definite. Compare the law of $Y$ by
+relative entropy to $Q_\Gamma/\int Q_\Gamma$. In the supremum
+use $x=\E[X\mid Y]$. Since $V$ is convex, Jensen gives
+$\E V(\E[X\mid Y])\le \E V(X)=h(X)$. In particular the cross
+entropy is finite, and Lemma~\ref{lem:envelope} yields
+\begin{equation}\label{eq:heat-conditional}
+ h(Y)-h(X)
+ \le C\sqrt{n\tr\Gamma}
+        +\tfrac14\,\E|\Gamma^{-1/2}\E[W\mid Y]|^2 .
+\end{equation}
+For almost every $y$ the relative entropy of the conditional law of
+$W$ given $Y=y$ to its original law is at least
+\[
+ \sup_u\{u\cdot\E[W\mid Y=y]-u^\top\Gamma u/2\}
+ =\tfrac12|\Gamma^{-1/2}\E[W\mid Y=y]|^2
+\]
+by the entropy inequality against linear tilts. Its average is
+$I(W;Y)$, so the last term of \eqref{eq:heat-conditional} is at most
+half the entropy gain. This proves \eqref{eq:noise-gain}. For a
+semidefinite proxy apply the bound with $\Gamma+\epsilon\Id$ and
+decrease $\epsilon$ to zero.
+
+In the Gaussian case the conditional entropy comparison for $W$ can
+be made directly on $F$ with proxy $t\Id_F$. Differentiating the
+Gaussian convolution on almost every affine slice parallel to $F$ gives
+$\nabla_F\log g(Y)=-\E[W\mid Y]/t$. Indeed the slice densities of
+the original law are integrable for almost every perpendicular
+coordinate, and the Gaussian kernel and its first derivatives are
+bounded. Thus $I(W;Y)\ge t\mathcal I_F(Y)/2$.
+Apply \eqref{eq:noise-gain} with $\Gamma=tP_F$ to conclude.
+\end{proof}
+
+\section{The effect of each noise variance}\label{sec:spectrum}
+
+Let $\Gamma\succeq0$ be nonzero with eigenvalues $\lambda_1,\dots,\lambda_n$.
+Define the numbers $s,q_i,L$ by
+\begin{equation}\label{eq:spectrum}
+ q_i=\frac{n\lambda_i}{s},\qquad
+ s=\sum_i\frac{q_i}{1+q_i},\qquad
+ L=\tfrac12\sum_i\log(1+q_i).
+\end{equation}
+The right side of the middle equation decreases continuously from
+$\operatorname{rank}\Gamma$ to zero as $s$ increases from zero to
+infinity. Thus there is a unique solution $s>0$. Equivalently $s$
+minimizes $v+\log\det(\Id+n\Gamma/v)$ over $v>0$, by differentiation.
+In particular $s\le 2L$. For $\Gamma=0$ set $s=L=0$.
+
+\begin{theorem}\label{th:spectrum}
+For $X,W$ as in Theorem~\ref{th:heat},
+\[
+ h(X+W)-h(X)\le L+Cs .
+\]
+Conversely, for any such $\Gamma$ there is a rotation of the uniform
+isotropic cube $X$ for which an independent $G\sim N(0,\Gamma)$ gives
+\[
+ h(X+G)-h(X)\ge\max\{cL,L-Cs\}.
+\]
+The constants are absolute.
+\end{theorem}
+
+\begin{proof}
+If $\Gamma=0$ the moment generating function bound forces $W=0$
+almost surely, and both gains vanish. Assume $\Gamma\ne0$.
+\emph{Upper bound.}
+Split $W=W_0+W_1$ by orthogonal projection onto the eigenspaces with
+$q_i<1$ and $q_i\ge1$, respectively. Denote the corresponding parts
+of $\Gamma$ by $\Gamma_0,\Gamma_1$. We have
+\[
+ n\tr\Gamma_0=s\sum_{q_i<1} q_i\le2s^2,\qquad
+ r:=\operatorname{rank}\Gamma_1\le2s .
+\]
+Thus for $U=X+W_0$ the entropy gain is at most $Cs$ by
+Theorem~\ref{th:heat}. Let $\eta$ be the law of $W_0$, so the density
+of $U$ is $g=f*\eta$. For $B=\Gamma_1+\epsilon\Id$ and any $u,w$,
+\[
+ (Q_B*\eta)(u+w)\ge e^{-|B^{-1/2}w|^2/4}\,g(u).
+\]
+Indeed test the supremum at $u-z$ in each translate
+$Q_B(u+w-z)$ and integrate in $z$ against $\eta$.
+Testing the entropy of $U+W_1$ against the normalization of this
+convolution gives
+\[
+ h(U+W_1)-h(U)\le \log\int Q_B+\tfrac14\E|B^{-1/2}W_1|^2 .
+\]
+This step permits dependence between $W_0$ and $W_1$. The last term
+is at most $r/4$, since the moment generating function bound at
+zero gives mean zero and covariance at most $\Gamma$.
+Use \eqref{eq:noise-det} at $s$ and let $\epsilon\downarrow0$
+in its right side. This gives the desired result, since
+\[
+ \tfrac12\log\det(\Id+C_2^2 n\Gamma_1/s)
+ \le L+r\log\max(1,C_2).
+\]
+
+\medskip\noindent\emph{One diagonal.}
+On a block of $m$ independent uniform coordinates of variance one,
+add Gaussian noise of variance $\lambda>0$ in the unit diagonal
+direction. Call the entropy gain $H_m(\lambda)$. Conditional on the
+perpendicular projection, the original law along the diagonal is
+uniform on an interval of length $\ell$ with
+$\E\ell=4\sqrt{3m}/(m+1)$ by Proposition~\ref{prop:cube}.
+By conditioning further on the original point after the addition,
+the new conditional entropy is at least the Gaussian entropy.
+Thus, by Jensen,
+\begin{equation}\label{eq:chord-large}
+ H_m(\lambda)\ge\tfrac12\log(2\pi e\lambda)-\E\log\ell
+             \ge\tfrac12\log(m\lambda)-C .
+\end{equation}
+For small noise condition instead on its magnitude $b$. The two
+equiprobable translates by $\pm b$ give entropy gain
+$(\log 2)\min(1,2b/\ell)$, by integrating over the overlap and
+the two disjoint parts. Removing the conditioning can only increase
+entropy. With absolute positive probability $\ell\le2\E\ell$
+and $b\ge\sqrt\lambda$, by independence. Combining the resulting
+bound with \eqref{eq:chord-large} gives
+\begin{equation}\label{eq:chord-all}
+ H_m(\lambda)\ge c\log(1+\sqrt{m\lambda}).
+\end{equation}
+
+\medskip\noindent\emph{Allocating coordinates.}
+For any disjoint blocks we can rotate their unit diagonals to
+prescribed orthonormal eigenvectors. The gains for those directions
+then add by independence. The remaining Gaussian components are
+independent and adding them cannot decrease entropy.
+
+First assign real sizes $m_i=(n/s)q_i/(1+q_i)$, of sum $n$.
+They satisfy
+\[
+ \sqrt{m_i\lambda_i}=\frac{q_i}{\sqrt{1+q_i}}
+ \ge\sqrt{1+q_i}-1.
+\]
+Keep the largest $\lceil n/2\rceil$ eigenvalues, discarding any zeros,
+and use integer sizes $\lceil m_i/2\rceil$ on this list.
+Their sum is strictly less than $n/2+\lceil n/2\rceil$, hence at
+most $n$. The retained logarithms account for at least half of $L$.
+By concavity of the logarithm, the reduction of each size costs at
+most a factor $\sqrt2$ in \eqref{eq:chord-all}. We obtain gain
+at least $cL$.
+
+For the additive estimate, if $r>0$ use instead $r$ blocks of size
+$\lfloor n/r\rfloor\ge n/(4s)$ for all indices with $q_i\ge1$.
+By \eqref{eq:chord-large} these contribute at least
+$\frac12\sum_{q_i\ge1}\log(1+q_i)-Cr$. The omitted contribution
+to $L$ is at most $s$. If $r=0$ this last observation suffices.
+Choosing the better of the two rotations proves the theorem.
+\end{proof}
+
+\begin{corollary}\label{cor:ranknoise}
+For $\Gamma=tP_F$ with $t>0$ and $\dim F=k\ge1$, the largest
+entropy gain under the hypotheses of Theorem~\ref{th:heat} is
+comparable to $k\log(1+\sqrt{nt/k})$. When $nt/k\ge1$ the
+supremum is $\tfrac k2\log(nt/k)+O(k)$. These estimates hold
+even if the supremum is restricted to Gaussian noise and rotated
+uniform isotropic cubes.
+\end{corollary}
+\begin{proof}
+For the common nonzero value $q$ in \eqref{eq:spectrum} we have
+$q^2/(1+q)=nt/k$. Thus $q$ is comparable to $\sqrt{nt/k}$ for
+$nt/k\le1$ and to $nt/k$ otherwise. Use $L=k\log(1+q)/2$
+and $s\le k$.
+\end{proof}
+
+\section{Entropy continuity in transport distance}\label{sec:modulus}
+
+For $1\le p\le\infty$ let $W_p(X,Y)$ be the infimum of
+$\|Y-X\|_{L^p}$ over couplings, using the Euclidean norm in space
+and the essential supremum when $p=\infty$. Define
+\begin{equation}\label{eq:phi}
+ \Phi_p(t)=
+ \begin{cases}
+  t^{1/(1+1/p)} & 0\le t\le1,\\
+  t^{2/3} & t\ge1 ,
+ \end{cases}
+ \qquad 1/\infty=0 .
+\end{equation}
+Put $\Phi_p(+\infty)=+\infty$ when the transport cost is infinite.
+We allow entropy $-\infty$ for the target in a one-sided estimate.
+A finite first moment bounds entropy from above by comparison with
+a density proportional to $e^{-|y|}$.
+
+\begin{theorem}\label{th:modulus}
+Let $X$ have an isotropic log-concave density $f=e^{-V}$ on $\R^n$.
+Let $Y$ have a density and finite first moment. For any coupling put
+$\delta=Y-\E[X\mid Y]$. Then
+\begin{equation}\label{eq:first-cost}
+ h(Y)-h(X)\le C\Phi_p(n\|\delta\|_{L^p})\qquad(1\le p\le\infty).
+\end{equation}
+If $Y$ has finite second moment and $\Sigma=\E[\delta\delta^\top]$, then
+\begin{equation}\label{eq:second-cost}
+ h(Y)-h(X)\le C n^{1/3}\big(\tr\sqrt\Sigma\big)^{2/3}.
+\end{equation}
+Both bounds hold also with $\delta$ replaced by $Y-X$.
+In particular if both laws are isotropic log-concave, then
+\begin{equation}\label{eq:Wp}
+ |h(Y)-h(X)|\le C\Phi_p(n W_p(X,Y)).
+\end{equation}
+The constants are absolute, uniformly in $p$.
+\end{theorem}
+
+\begin{proof}
+As in \eqref{eq:heat-conditional}, for a nonnegative cost $\phi$
+consider $Q(y)=\sup_x f(x)\exp(-\phi(y-x))$. We use continuous
+costs and the cost zero on a closed ball and infinite outside.
+In both cases $Q$ is upper semicontinuous, by compactness of the
+positive superlevel sets of $f$. Whenever $\int Q$ and
+$\E\phi(\delta)$ are finite, using $x=\E[X\mid Y]$ and Jensen for
+$V$ gives
+\begin{equation}\label{eq:transport-test}
+ h(Y)-h(X)\le\log\int Q+\E\phi(\delta)
+\end{equation}
+by comparison with $Q/\int Q$. The cross entropy is finite since
+$Q$ is bounded above and the test bounds the expected negative
+logarithm from above. Testing instead at $x=X$ gives the same result
+with $Y-X$ in place of $\delta$.
+
+For the quadratic cost $\phi(z)=|\Gamma^{-1/2}z|^2/4$ with
+$\Gamma\succ0$, Lemma~\ref{lem:envelope} gives an upper bound of
+\[
+ C\sqrt{n\tr\Gamma}+\tfrac14\tr(\Gamma^{-1}\Sigma).
+\]
+For $b=\tr\sqrt\Sigma>0$ set
+$\Gamma=(b/n)^{1/3}\sqrt\Sigma+\epsilon\Id$.
+Diagonalizing and letting $\epsilon\downarrow0$ gives
+\eqref{eq:second-cost}. If $b=0$, take $\Gamma=\epsilon\Id$ instead.
+For $\Sigma$ of rank $r$ we have $b^2\le r\tr\Sigma$, which recovers
+\eqref{eq:first-cost} at $p=2$ and can improve it for small $r$.
+
+For $1\le p<\infty$ take $\phi(z)=(|z|/\lambda)^p$ with $\lambda>0$.
+Apply \eqref{eq:heat-layer} with $E=\lambda B_2^n$ and
+$\Pr(R\ge r)=e^{-r^p}$ for $r\ge0$. Indeed the mass of the quadrant
+over $(V(x),|y-x|/\lambda)$ is now $f(x)e^{-\phi(y-x)}$.
+For $p=\infty$ use the cost zero on $E$ and infinite off $E$, with
+$R=1$. In either case $\E R^j\le(C j^{1/p})^j$ for $j\ge1$,
+by maximizing $r^j e^{-r^p/2}$ for finite $p$.
+In \eqref{eq:heat-segments} the Gaussian vectors have covariance
+$\lambda^2\Id$, so $\E v_j\le(\lambda\sqrt n)^j$.
+Integrate in the level using Theorem~\ref{th:profile} and use
+$j!\ge(j/e)^j$. Writing $u=n\lambda$ and $\alpha=3/2-1/p$ gives
+\[
+ \int Q \le 1+\sum_{j=1}^n
+       \left(\frac{C_2 u}{j^\alpha}\right)^j,\qquad
+ \log\int Q\le C
+ \begin{cases}
+ u & u\le1,\\
+ u^{1/\alpha} & u\ge1 .
+ \end{cases}
+\]
+For the first regime factor out $u$ from each nonconstant term
+and use $\alpha\ge1/2$. For the second, terms with
+$j\ge (2C_2u)^{1/\alpha}$ sum to at most one. Each remaining term
+is at most $\exp(\alpha(C_2u)^{1/\alpha}/e)$ by maximizing over
+positive real $j$. Since $1/2\le\alpha\le3/2$, this proves the
+logarithmic estimate uniformly.
+
+Let $t=n\|\delta\|_{L^p}$ be positive and finite. Choose
+$u=t^{1/(1+1/p)}$ when $t\le1$, and $u=t^{1-2/(3p)}$ otherwise.
+The logarithm is bounded by $C\Phi_p(t)$, and the cost in
+\eqref{eq:transport-test} is $(t/u)^p=\Phi_p(t)$ for finite $p$
+and zero for $p=\infty$. For $t=0$ let $u$ tend to zero, and
+for $t=\infty$ the bound is vacuous. This proves \eqref{eq:first-cost}.
+Using the unconditioned displacement in both directions and taking
+infima proves \eqref{eq:Wp}.
+\end{proof}
+
+\begin{proposition}\label{prop:transport-sharp}
+For every $n\ge1$ and every $0<a<a_0$ there exist even isotropic
+log-concave laws $X,Y$ on $\R^n$ satisfying simultaneously
+\[
+ cna\le h(Y)-h(X),\qquad
+ \Phi_p(n W_p(X,Y))\le Cna \quad (1\le p\le\infty),
+\]
+with absolute $a_0,c,C>0$.
+\end{proposition}
+
+\begin{proof}
+Put $s=1-a$ and let $U,V$ be independent uniforms on $[-1,1]$.
+The density of $U+aV$ is $1/2$ on $[-s,s]$, decreases linearly
+to zero on the two outer intervals of length $2a$ and vanishes
+outside $[-1-a,1+a]$. The increasing transport from $U$ to this
+law is the odd map $q$ with
+\[
+ q(x)=x\quad(0\le x\le s),\qquad
+ q(x)=s+2a\left(1-\sqrt{1-(x-s)/a}\right)\quad(s<x\le1).
+\]
+Indeed $q'(x)=(1-(x-s)/a)^{-1/2}$ on the positive outer interval,
+which gives the stated density by change of variables. In particular
+$q$ is convex on $[0,1]$, $\log q'\ge0$ and
+$\E\log q'(U)=a/2$.
+
+Start with independent copies $U_i$ of $U$ and put $Z_i=q(U_i)$.
+Condition both vectors on the same event
+\[
+ \mathcal A=\left\{\sum_{i=1}^n (|Z_i|-s)_+\le8a(1+na)\right\}.
+\]
+This is a convex restriction in each set of variables, since
+$|q(x)|=q(|x|)$ is convex on $[-1,1]$. Hence the conditioned
+vectors $U^*,Z^*$ have log-concave densities invariant under
+coordinate permutations and independent changes of signs.
+Each summand defining $\mathcal A$ is at most $2a$, with expectation
+at most $2a^2$. Even after fixing one coordinate $U_i$, Markov's
+inequality for the others gives conditional probability at least
+$1/2$ for $\mathcal A$. Thus
+\[
+ h(Z^*)-h(U^*)=\sum_i \E[\log q'(U_i)\mid\mathcal A]\ge na/4
+\]
+by the change of variables on the conditioned sets. The coordinate
+variances $\sigma_U^2,\sigma_Z^2$ of these vectors are bounded
+below by absolute constants by the same conditional probability
+estimate. They differ by $O(a^2)$, since $|Z_i-U_i|\le 2a$
+and the change is confined to a set of probability $a$ before
+conditioning. Thus $X=U^*/\sigma_U$ and $Y=Z^*/\sigma_Z$ are
+isotropic and the rescaling changes the entropy difference by
+$O(na^2)$. This proves the lower bound for small absolute $a_0$.
+
+Pointwise, $|q(x)-x|\le(|q(x)|-s)_+$ on the original interval.
+Consequently on $\mathcal A$ the squared displacement is at most
+$16a^2(1+na)$ before scaling, and the expected distance is at most
+$4na^2$ by summing the coordinate bounds. The difference of scale
+factors contributes at most $C\sqrt n\,a^2$ pointwise. Hence
+\[
+ \|Y-X\|_{L^\infty}\le C a\sqrt{1+na},\qquad
+ \E|Y-X|\le Cna^2 .
+\]
+If $na\le1$, interpolation gives
+$n W_p\le C(na)^{1+1/p}$, also for $p=\infty$.
+If $na\ge1$, the first bound gives $n W_p\le C(na)^{3/2}$.
+Since $\Phi_p$ is increasing and
+$\Phi_p(bt)\le b\Phi_p(t)$ for $b\ge1$, these inequalities prove
+the result, including the transition between regimes.
+\end{proof}
+
+\section{The spectrum of the displacement}\label{sec:disp}
+
+For an $n\times n$ positive semidefinite matrix $\Sigma\ne0$ with
+eigenvalues $\lambda_1,\dots,\lambda_n$, define $s,q_i,L$ afresh by
+\begin{equation}\label{eq:disp-parameters}
+ q_i=n\lambda_i/s,\qquad s=\sum_i\min(1,\sqrt{q_i}),\qquad
+ L=\tfrac12\sum_i\log(1+q_i).
+\end{equation}
+There is a unique positive solution by monotonicity and continuity.
+For $\Sigma=0$ put $s=L=0$. The square root in the equation for $s$
+reflects the smaller cost of moving just the ends of long chords.
+
+\begin{theorem}\label{th:disp}
+For either choice $\delta=Y-X$ or $\delta=Y-\E[X\mid Y]$,
+let $B(\Sigma)$ be the supremum of $h(Y)-h(X)$ over couplings
+on $\R^n$ where $X$ has an isotropic log-concave density, $Y$ has a density
+and finite first moment, and $\E[\delta\delta^\top]\preceq\Sigma$. Then
+\[
+ \max\{c(s+L),L-Cs\}\le B(\Sigma)\le L+Cs
+\]
+with absolute positive constants. If both laws must be isotropic
+log-concave, the same bounds hold with $\lambda_i$ replaced by
+$\min(\lambda_i,1)$ in \eqref{eq:disp-parameters}.
+\end{theorem}
+
+\begin{proof}
+For $\Sigma=0$ the result follows from Theorem~\ref{th:modulus}.
+Otherwise choose $\Gamma$ in the eigenbasis of $\Sigma$ with
+eigenvalues $\gamma_i=(s/n)\max(q_i,\sqrt{q_i})$. Use the quadratic
+cost with matrix $\Gamma+\epsilon\Id$ in \eqref{eq:transport-test}
+and apply \eqref{eq:noise-det} at $s$. Letting $\epsilon$ decrease
+to zero yields
+\[
+ h(Y)-h(X)\le \tfrac s2+
+ \tfrac12\sum_i\log(1+C_2^2 n\gamma_i/s)
+ +\tfrac14\sum_{\gamma_i>0}\lambda_i/\gamma_i\le L+Cs.
+\]
+Indeed the last sum equals $s$. In the logarithms the terms with
+$q_i<1$ cost at most $C_2^2s$ in total, and there are at most $s$
+other terms. If both laws are isotropic, the second moment matrix of
+either displacement is also at most $4\Id$ by Cauchy--Schwarz and
+conditional Jensen. Splitting test vectors at eigenvalue one and
+squaring the sum shows it is bounded by eight times the spectral
+truncation of $\Sigma$ at one. Using the parameters of that truncation
+multiplies the last cost by at most eight.
+
+\medskip\noindent\emph{Cost on one diagonal.}
+In a variance-one cube block of dimension $m$, convolve along the
+unit diagonal with a uniform interval $[-a,a]$, $a>0$. Couple by
+fixing the perpendicular projection and transporting each conditional
+uniform interval increasingly to its convolution. On a chord of
+length $\ell$ the displacement is at most $a$ by comparison with
+the translates by $\pm a$. If $\ell>2a$, the distribution functions
+agree on the middle interval of length $\ell-2a$. Thus the mean
+squared cost is bounded by
+\begin{equation}\label{eq:disp-chord}
+ \min\{a^2,2a^3\E(1/\ell)\}=\min\{a^2,2a^3\sqrt{m/12}\}
+\end{equation}
+by the projection ratio in Proposition~\ref{prop:cube}.
+For $v=2a/\ell$ the conditional entropy gain equals
+$\log\max(1,v)+\tfrac12\min(v,1/v)$ by the ramp integral in
+Proposition~\ref{prop:transport-sharp}, interchanging the intervals
+if necessary. This function of $v$ is increasing on $(0,\infty)$ (with positive
+derivative $1/2$ on $(0,1)$ and $1/v-1/(2v^2)$ on $(1,\infty)$).
+As $\E\ell\le4\sqrt{3/m}$, using $\ell\le2\E\ell$ (which holds
+with probability at least $1/2$) for the first bound and Jensen
+for the second gives gain at least
+\begin{equation}\label{eq:disp-lower}
+ \max\{c_0\log(1+a\sqrt m),\ \log(a\sqrt m)-C_0\}.
+\end{equation}
+For isotropic output rescale its diagonal coordinate by
+$(1+a^2/3)^{-1/2}$. This costs at most $a^2/6$ in entropy and adds
+at most $a^2/6$ to the root mean square displacement. Thus
+\eqref{eq:disp-lower} still holds with adjusted constants for
+$a\le c_*$ with $c_*>0$ sufficiently small, since
+$\log(1+a\sqrt m)\ge a/2$ for $a\le1$.
+
+\medskip\noindent\emph{Simultaneous lower bounds.}
+Use the truncated eigenvalues when requiring isotropic output.
+Put $b_i=(n/s)\min(1,\sqrt{q_i})$, of sum $n$.
+If $s\ge n/2$, assign a block of size $m_i=1$ to every positive
+eigenvalue. Otherwise retain the largest $\lceil n/2\rceil$
+eigenvalues, omitting zeros, and set $m_i=\lceil b_i/2\rceil$
+on this list. The latter sizes sum to strictly less than
+$n/2+\lceil n/2\rceil$, so they fit. In either case $m_i\ge b_i/2$
+on the retained set, which contains every index with $q_i\ge1$.
+
+Rotate the independent block diagonals to the corresponding
+eigenvectors as in Theorem~\ref{th:spectrum}. Leave extra independent
+cube coordinates unchanged. For a small absolute $\eta>0$ choose
+\[
+ a_i=\eta\sqrt{q_i/m_i}\quad(q_i<1),\qquad
+ a_i=\eta\sqrt{\lambda_i}\quad(q_i\ge1).
+\]
+For $q_i<1$, \eqref{eq:disp-chord} costs at most
+$C\eta^3q_i^{3/2}/m_i\le2C\eta^3\lambda_i$.
+For $q_i\ge1$ it costs at most $\eta^2\lambda_i$.
+In the isotropic version $a_i\le\eta$ and $a_i^4\le2\eta^4\lambda_i$
+in both cases, using $m_i\ge1$ and $m_i\ge b_i/2$ in the first.
+Thus even with the rescaling the squared cost is at most $\lambda_i$
+for small enough $\eta$. The displacements are centered, independent
+and along the prescribed directions. This proves the matrix constraint
+for the ordinary displacement and hence for the conditional one.
+
+Now $a_i\sqrt{m_i}\ge\eta\sqrt{q_i/2}$.
+By \eqref{eq:disp-lower} the total gain is at least a constant times
+$\sum_i\log(1+\sqrt{q_i})$, since at least half of this sum is
+retained. This is comparable to $s+L$. The second bound in
+\eqref{eq:disp-lower} on the indices with $q_i\ge1$ gives $L-Cs$,
+as the omitted logarithms in $L$ sum to at most $s$ and at most $s$
+indices are used in this last estimate.
+\end{proof}
+
+\section{Displacement in a fixed subspace}\label{sec:rank}
+
+For a fixed $k$-plane $F\subset\R^n$, $1\le k\le n$, let $D_{p,F}(w)$
+be the supremum of $h(Y)-h(X)$ under the hypotheses of
+Theorem~\ref{th:modulus} with a coupling satisfying
+\[
+ \delta=Y-\E[X\mid Y]\in F\quad\text{almost surely},\qquad
+ \|\delta\|_{L^p}\le w .
+\]
+Here $1\le p\le\infty$ and $w\ge0$.
+
+\begin{theorem}\label{th:rank}
+With $t=\sqrt{nk}\,w$ and $\Phi_p$ from \eqref{eq:phi},
+\begin{align*}
+ c\Phi_p(t)\le D_{p,F}(w)&\le C\Phi_p(t)
+                      &&(t\le k^{3/2}),\\
+ D_{p,F}(w)&=k\log(t/k^{3/2})+O(k),\qquad D_{p,F}(w)\ge ck
+                      &&(t\ge k^{3/2}).
+\end{align*}
+All constants are absolute. The estimates persist if one requires
+even log-concave laws and imposes the constraints on $Y-X$ itself.
+If $Y$ is also required to be isotropic, use
+$t=\sqrt{nk}\min(w,\sqrt k)$ throughout the displayed estimates,
+for both displacement formulations ($\delta=Y-\E[X\mid Y]$ and $Y-X$).
+\end{theorem}
+
+\begin{proof}
+Use the costs in the proof of Theorem~\ref{th:modulus} restricted
+to $F$, with value $+\infty$ outside. They are lower semicontinuous
+and the same comparison \eqref{eq:transport-test} applies.
+In \eqref{eq:heat-segments} take Gaussian vectors of covariance
+$\lambda^2 P_F$. The finite segment argument applies on $F$ itself,
+so only $j\le k$ occur and $\E v_j\le(\lambda\sqrt k)^j$.
+With $u=\sqrt{nk}\lambda$ and $\alpha=3/2-1/p$ we obtain
+\[
+ \int Q\le 1+\sum_{j=1}^k(Cu/j^\alpha)^j .
+\]
+The choices of $u$ in Theorem~\ref{th:modulus} give the first
+upper bound with the new $t$. For $t\ge k^{3/2}$ take
+$\lambda=w/k^{1/p}$. The expected cost is at most $k$, and
+$u=k^\alpha(t/k^{3/2})$. Since $j\log(k/j)\le k/e$, the sum
+including one is at most $e^{Ck}(t/k^{3/2})^k$.
+If both laws are isotropic, $P_{F^\perp}Y=\E[P_{F^\perp}X\mid Y]$
+has the same second moment as $P_{F^\perp}X$, so they agree almost
+surely. Hence $\|Y-X\|_{L^2}\le2\sqrt k$, and by conditional Jensen
+$\|\delta\|_{L^2}\le2\sqrt k$ as well. The isotropic cutoff
+matters only for $w\ge\sqrt k$, where applying the second bound
+at $p=2$ with budget $2\sqrt k$ gives the asserted cap for both
+displacement formulations.
+
+\medskip\noindent\emph{The blocks.}
+Put $m=\lfloor n/k\rfloor$. In $[-1,1]^m$ use coordinates $(y,z)$
+perpendicular and parallel to the unit diagonal. Cut by $|z|\le4$.
+Write $[l(y),r(y)]$ for the resulting chords of length $L=r-l$.
+Keep only the base points where $L\ge2a$, with
+$0\le b=a\sqrt m\le b_0$ for a small absolute $b_0$.
+This gives a symmetric convex body since $l$ is convex and $r$
+concave. Under its uniform law,
+\begin{equation}\label{eq:rank-chords}
+ \E z^2\ge c,\qquad \E L\le C/\sqrt m,\qquad
+ c\sqrt m\le\E(1/L)\le C\sqrt m .
+\end{equation}
+Indeed in the uncut cube $\E z^2=1/3$ and $\E z^4\le1/3$ by
+independence, so the contribution to the second moment from
+$|z|>4$ is at most $1/48$. The second cut removes at most a
+fraction $b$ of the original volume by the projection formula in
+Proposition~\ref{prop:cube}, and costs at most $16b$ in second
+moment. The mean uncut length is $4\sqrt m/(m+1)$ by the same
+range calculation. Conditioning and shortening give the bound
+on $\E L$. The reciprocal mean $\E(1/L)$ is the projection volume
+divided by volume, and Jensen gives its lower bound.
+
+\medskip\noindent\emph{Small and intermediate displacements.}
+For $b>0$ use the increasing map on each chord from uniform to
+its convolution with uniform on $[-a,a]$. The new vector $(y,z')$
+has a log-concave density by convolution with a fixed segment law.
+Put
+\[
+ B(y,z)=\max\{0,l(y)+a-z,z-r(y)+a\},\qquad
+ H(d)=2a(1-\sqrt{1-d/a})\quad(0\le d\le a).
+\]
+As in Proposition~\ref{prop:transport-sharp}, the middle interval
+is fixed and the distance $d$ from it is replaced on either end
+by $H(d)$. Thus $B(y,z')=H(B(y,z))$, $|z'-z|\le a$, and
+\[
+ \Pr(z'\ne z)=2a\,\E(1/L)\asymp b,\qquad
+ \E\log(\partial_z z')=a\,\E(1/L)\asymp b
+\]
+by integrating $-\tfrac12\log(1-d/a)$ on the two ends.
+
+Take $k$ independent blocks and condition on
+$\sum_i B(y_i,z_i')\le C_0 a(1+kb)$.
+The restriction is convex in both vectors since $B$ is convex and
+$H$ convex nondecreasing. It preserves both log-concavities.
+Even fixing one input block leaves conditional probability at
+least $1/2$ for large absolute $C_0$, by Markov's inequality on
+the other blocks since each summand is at most $2a$ and is positive
+with probability $O(b)$. The entropy gain is therefore at least
+$ckb$ by nonnegativity of the log derivatives. Because the transport $(y_i,z_i)\mapsto(y_i,z_i')$ fixes every
+transverse coordinate $y_i$ and the conditioning event is the same
+in both variable sets, the two conditioned vectors have identical
+joint transverse marginals. Thus the change of
+variables follows on each fiber with all $y_i$ fixed, and the identical
+transverse whitening maps below cancel in the entropy difference.
+
+The laws remain invariant under independent block reflections and
+permutations within each block. Hence the blocks are uncorrelated,
+each axis is a covariance eigenvector, and the transverse
+covariances agree. Both axial variances are bounded above and
+below by absolute positive constants by \eqref{eq:rank-chords},
+the conditional probability bound and $|z'-z|\le a$. They differ
+by $O(ab)$ since $|z|\le4$ and the probability of moving is $O(b)$.
+Whiten both vectors with identical transverse maps and separate
+axial scalings. This costs at most $Ckab$ in entropy difference
+and adds at most $C\sqrt k\,ab$ to the displacement after a common
+bounded axial rescaling. The gain remains at least $ckb$ for
+sufficiently small $b_0$.
+
+The expected distance is at most $Ckab$ by summing the individual
+motions. The maximum is at most $Ca\sqrt{1+kb}$ by the cutoff
+and $|z'-z|\le B(y,z')$. Append unused coordinates unchanged as
+independent variance-one uniforms and rotate the axes to $F$.
+With $d=kb$, interpolation for $d\le1$ and the maximum alone for
+$d\ge1$ give
+\[
+ \sqrt{nk}\,\|Y-X\|_{L^p}\le C
+ \begin{cases}
+ d^{1+1/p},&d\le1,\\
+ d^{3/2},&d\ge1 .
+ \end{cases}
+\]
+For $0<t\le k^{3/2}$ choose $d=c_0\Phi_p(t)$ with $c_0$ small.
+Both powers are at least one, so this meets the budget even when
+the rescaling crosses one. Take identical laws at zero.
+
+\medskip\noindent\emph{Large displacements.}
+The preceding endpoint already gives $ck$. For the logarithmic
+bound use the whitened blocks with $a=0$ and add independent uniform
+noise of half-length $a'=c_1 w/\sqrt k$ on each axis. Conditioning
+on the transverse coordinate as in \eqref{eq:chord-large}, the
+gain per block is at least
+\[
+ \log(2a')-\E\log(L/\sqrt{\E z^2})\ge\log(a'\sqrt m)-C
+\]
+by \eqref{eq:rank-chords}. To require isotropy take the capped
+budget and divide each output axis by $\sqrt{1+(a')^2/3}$.
+This costs $O(1)$ entropy per block and moves points by at most
+$C(a')^2$ per block by bounded axial support. For sufficiently small
+absolute $c_1$ the maximum distance fits the budget in both cases.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{RS}
+D. Alonso-Guti\'errez, S. Artstein-Avidan, B. Gonz\'alez Merino,
+C. H. Jim\'enez and R. Villa,
+\emph{Rogers--Shephard and local Loomis--Whitney type inequalities},
+\href{https://arxiv.org/abs/1706.01499v2}{arXiv:1706.01499v2} (2017).
+
+\bibitem{DLS}
+A. De, P. M. Long and R. A. Servedio,
+\emph{Density estimation for shift-invariant multidimensional distributions},
+\href{https://arxiv.org/abs/1811.03744}{arXiv:1811.03744} (2018).
+
+\bibitem{Eldan}
+R. Eldan, \emph{Thin shell implies spectral gap up to polylog
+via a stochastic localization scheme},
+Geom. Funct. Anal. \textbf{23} (2013), 532--569.
+\href{https://arxiv.org/abs/1203.0893}{arXiv:1203.0893}.
+
+\bibitem{Cube}
+D. Goel, \emph{Even isotropic log-concave laws near the cube have nearly
+the cube's entropy per dimension, with sharp exponents},
+\href{https://doi.org/10.5281/zenodo.25670097}{doi:10.5281/zenodo.25670097} (2026).
+
+\bibitem{GGNR}
+Z. Goldfeld, K. Greenewald, T. Nuradha and G. Reeves,
+\href{https://papers.nips.cc/paper_files/paper/2022/file/6662eaf34893d9827ddf60c29e9ad6af-Paper-Conference.pdf}
+{\emph{$k$-Sliced mutual information: a quantitative study of scalability with dimension}},
+Advances in Neural Information Processing Systems \textbf{35} (2022).
+
+\bibitem{Klartag}
+B. Klartag, \emph{On convex perturbations with a bounded isotropic
+constant},
+Geom. Funct. Anal. \textbf{16} (2006), 1274--1290.
+
+\bibitem{KL}
+B. Klartag and J. Lehec, \emph{Affirmative resolution of Bourgain's
+slicing problem using Guan's bound},
+\href{https://arxiv.org/abs/2412.15044}{arXiv:2412.15044} (2024).
+
+\bibitem{Letwin}
+B. Letwin, \emph{The KLS constant is $O(\log^{1/4} n)$},
+\href{https://arxiv.org/abs/2607.24164}{arXiv:2607.24164} (2026).
+
+\bibitem{LSX}
+Y. Liu, Q. Sun and G. Xiong,
+\emph{The centered logarithmic Brunn--Minkowski inequality},
+\href{https://arxiv.org/abs/2610.10152v2}{arXiv:2610.10152v2} (2026).
+
+\bibitem{OpenAI}
+OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026}
+{\emph{The logarithmic Brunn--Minkowski conjecture}},
+preprint, September 23, 2026.
+
+\bibitem{PW}
+Y. Polyanskiy and Y. Wu,
+\emph{Wasserstein continuity of entropy and outer bounds for interference channels},
+\href{https://arxiv.org/abs/1504.04419v2}{arXiv:1504.04419v2} (2016).
+
+\bibitem{SZ}
+Z. Song and X. Zhang, \emph{An $O(1)$ bound for the KLS constant},
+\href{https://arxiv.org/abs/2610.01447v3}{arXiv:2610.01447v3} (2026).
+
+\bibitem{Tziotziou}
+N. Tziotziou, \emph{Inequalities for sections and projections of
+log-concave functions},
+\href{https://arxiv.org/abs/2503.21494v2}{arXiv:2503.21494v2} (2026).
+\end{thebibliography}
+\end{document}
