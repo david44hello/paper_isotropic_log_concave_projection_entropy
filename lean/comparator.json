@@ -1,0 +1,22 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "ProjectionLoss.thm_3_1",
+    "ProjectionLoss.thm_4_1",
+    "ProjectionLoss.thm_5_1_rotated",
+    "ProjectionLoss.cor_5_2",
+    "ProjectionLoss.thm_6_2",
+    "ProjectionLoss.thm_7_1",
+    "ProjectionLoss.thm_8_1",
+    "ProjectionLoss.prop_8_2",
+    "ProjectionLoss.thm_9_1",
+    "ProjectionLoss.thm_10_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

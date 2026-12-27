@@ -1,0 +1,28 @@
+Third-party notices for the Lean formalization
+
+Selected declarations from four Apache-2.0 projects are included under
+lean/LogConcaveEntropy278/Port/ and lean/ProjectionLoss/Brunn/. They have been
+trimmed to the required declarations and adjusted for Lean 4.37.1 module headers,
+imports, and exposure. The original copyright notices and license texts are
+preserved in licenses/.
+
+1. lean/LogConcaveEntropy278/Port/Papers/
+   Google DeepMind formal-papers-2026 (arXiv:2605.04246, commit f9d1bd91).
+   Apache 2.0 (paper CC BY 4.0); see licenses/formal-papers-2026.txt.
+
+2. lean/LogConcaveEntropy278/Port/PaperLib/
+   Google DeepMind formal-papers (commit da9b15ab).
+   Apache 2.0; see licenses/formal-papers.txt.
+
+3. lean/LogConcaveEntropy278/Port/TauCeti/
+   Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+   https://github.com/TauCetiProject/TauCeti (commit 8da081f3).
+   Modifications: selected declarations extracted, Lean 4.37.1 module headers
+   and @[expose] public section added on Constant.lean and InternalEnergy/Basic.lean.
+   Apache 2.0; see licenses/TauCeti.txt.
+
+4. lean/ProjectionLoss/Brunn/
+   EllipticRegularityLean (commit 1e29da02).
+   Modifications: selected Brunn-Minkowski and Prekopa-Leindler files extracted
+   and adjusted for Lean 4.37.1 module headers.
+   Apache 2.0; see licenses/LICENSE.elliptic.
