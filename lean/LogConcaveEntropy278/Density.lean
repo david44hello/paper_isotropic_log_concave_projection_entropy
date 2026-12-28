@@ -12,7 +12,7 @@ namespace LogConcaveEntropy278
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → ℝ}
 
-/-- The law with density f relative to μ. -/
+/-- Measure obtained by weighting `μ` by `ENNReal.ofReal ∘ f`. Under `Law μ f`, it has mass one. -/
 def densityMeasure (μ : Measure X) (f : X → ℝ) : Measure X :=
   μ.withDensity fun x => ENNReal.ofReal (f x)
 
