@@ -93,7 +93,8 @@ def IsEvenDensity {n : ℕ} (f : Vec n → ℝ) : Prop :=
 def diffEntropy {n : ℕ} (f : Vec n → ℝ) : ℝ :=
   LogConcaveEntropy278.entropy volume f
 
-/-- Relative entropy deficit `D(X) = (n/2) log(2πe) - h(X)` relative to the standard Gaussian. -/
+/-- Entropy difference `(n/2) log(2πe) - h(X)`. For isotropic log-concave densities this
+equals relative entropy to the standard Gaussian by the second-moment identity. -/
 def gaussDeficit {n : ℕ} (f : Vec n → ℝ) : ℝ :=
   LogConcaveEntropy278.deficit n (diffEntropy f)
 
@@ -159,7 +160,8 @@ structure IsBaseTilt {d : ℕ} (B : Set (Vec d)) (b : Vec d) (Z_B : ℝ) (pB : V
 def fiberMoment {d k : ℕ} (K : Set (Vec d × Vec k)) (pB : Vec d → ℝ) (j : ℕ) : ℝ :=
   ∫ y : Vec d, (fiberVol K y) ^ j * pB y
 
-/-- Joint probability density `dℙ(y, z) = M₁⁻¹ 1_K(y, z) dP(y) dz` of §4. -/
+/-- The §4 weight `M₁⁻¹ 1_K(y,z) pB(y)`. It is a probability density for the base law
+of Theorem 4.1 with the positive normalizer `M₁ = fiberMoment K pB 1`. -/
 def fiberJointDensity {d k : ℕ} (K : Set (Vec d × Vec k)) (pB : Vec d → ℝ) (M1 : ℝ)
     (x : Vec d × Vec k) : ℝ :=
   open Classical in
@@ -182,7 +184,8 @@ def schurResidualCov {d k : ℕ} (p : Vec d × Vec k → ℝ) : Matrix (Fin k) (
 def envelopeQ {n : ℕ} (f : Vec n → ℝ) (Γ : Matrix (Fin n) (Fin n) ℝ) (y : Vec n) : ℝ :=
   ⨆ x : Vec n, f x * Real.exp (-(quadForm Γ⁻¹ (y - x)) / 4)
 
-/-- Independent subgaussian noise with matrix log-MGF bound `log E[e^{u·W}] ≤ uᵀΓu / 2`. -/
+/-- Marginal law of a noise vector with `log E[e^{u·W}] ≤ uᵀΓu / 2`.
+The convolution `convolveNoise` models addition independent of the source. -/
 structure IsSubgaussianNoise {n : ℕ} (μ : Measure (Vec n))
     (Γ : Matrix (Fin n) (Fin n) ℝ) : Prop where
   prob : IsProbabilityMeasure μ
@@ -252,8 +255,8 @@ structure IsotropicTarget {n : ℕ} (ν_Y : Measure (Vec n)) : Prop where
   centered : ∀ i : Fin n, (∫ y, y i ∂ν_Y) = 0
   covId : ∀ i j : Fin n, (∫ y, y i * y j ∂ν_Y) = (1 : Matrix (Fin n) (Fin n) ℝ) i j
 
-/-- `μ_X : Vec n → Vec n` is a version of the conditional expectation `E[X | Y = y]`
-under coupling `π`. -/
+/-- When `X` is integrable under `π`, these identities characterize a measurable
+version `μ_X(y)` of `E[X | Y = y]`. The source law supplies that integrability. -/
 structure IsCondMean {n : ℕ} (π : Measure (Vec n × Vec n)) (μ_X : Vec n → Vec n) : Prop where
   measurable : Measurable μ_X
   integrable : Integrable (fun z : Vec n × Vec n => euclidNorm (μ_X z.2)) π

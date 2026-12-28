@@ -2849,7 +2849,7 @@ private theorem trapDens_entropy {ℓ a : ℝ} (hℓ : 0 < ℓ) (ha : 0 < a) :
       (∫ u in (M - r)..(M + r), trapDens ℓ a u * Real.log (trapDens ℓ a u)) :=
     (intervalIntegral.integral_add_adjacent_intervals
       (hcont.intervalIntegrable 0 (M - r)) (hcont.intervalIntegrable (M - r) (M + r))).symm
-  -- Piece 1: plateau `[0, M - r]` where `trapDens = (2 M)⁻¹`:
+  -- Plateau `[0, M - r]` where `trapDens = (2 M)⁻¹`:
   have hp1 : (∫ u in (0 : ℝ)..(M - r), trapDens ℓ a u * Real.log (trapDens ℓ a u)) =
       -(M - r) / (2 * M) * Real.log (2 * M) := by
     have hcongr : ∀ u ∈ Set.uIcc (0 : ℝ) (M - r),
@@ -2862,7 +2862,7 @@ private theorem trapDens_entropy {ℓ a : ℝ} (hℓ : 0 < ℓ) (ha : 0 < a) :
     rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const, sub_zero,
       smul_eq_mul]
     field_simp [hM.ne']
-  -- Piece 2: ramp `[M - r, M + r]` where `trapDens u = (M + r - u) / (4 M r)`:
+  -- Ramp `[M - r, M + r]` where `trapDens u = (M + r - u) / (4 M r)`:
   have hp2 : (∫ u in (M - r)..(M + r), trapDens ℓ a u * Real.log (trapDens ℓ a u)) =
       -(r / (4 * M)) - (r / (2 * M)) * Real.log (2 * M) := by
     -- Substitute `t = M + r - u ∈ [0, 2 r]` and use antiderivative of `t * log(t / (4 M r))`:
@@ -3936,7 +3936,7 @@ private theorem integral_unitCube_sup {m : ℕ} (hm : 1 ≤ m) :
   -- Integral over `unitCube m` = sum of integrals over `R i`:
   have hsum : (∫ u in unitCube m, Finset.univ.sup' hne u) =
       ∑ i : Fin m, ∫ u in R i, u i := by
-    -- Prove by `Finset.induction_on` on `S ⊆ Finset.univ` using `setIntegral_union_ae`:
+    -- Prove by `Finset.induction_on` on `S ⊆ Finset.univ` using `setIntegral_union₀`:
     have hfin : ∀ S : Finset (Fin m),
         (∫ u in (⋃ i ∈ S, R i), Finset.univ.sup' hne u) =
           ∑ i ∈ S, ∫ u in R i, Finset.univ.sup' hne u := by

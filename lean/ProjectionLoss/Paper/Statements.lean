@@ -15,6 +15,7 @@ public import ProjectionLoss.Proofs.Modulus
 public import ProjectionLoss.Proofs.TransportSharp
 public import ProjectionLoss.Proofs.SpecParamExist
 public import ProjectionLoss.Proofs.Displacement
+public import ProjectionLoss.Proofs.ConditionalDisplacement
 public import ProjectionLoss.Proofs.SubspaceRank
 
 @[expose] public section
@@ -111,8 +112,9 @@ theorem thm_5_1_rotated (inp : PublishedInputs) :
   obtain ⟨C, hC, h5⟩ := thm_5_1 inp
   exact ⟨C, hC, fun d k hk f hf Q hQ => thm_5_1_rotated_of_profile h5 hk hf hQ⟩
 
-/-- **Corollary 5.2 (`cor:loss`)**: Coordinate projection deleting the last `k ≥ 1` coordinates
-decreases the Gaussian entropy deficit by at most `(k/2) log(n/k) + Ck` (and is nonnegative). -/
+/-- **Corollary 5.2 (`cor:loss`)**: For an isotropic log-concave density in dimension `n = d + k`,
+deleting the last `k ≥ 1` coordinates reduces the Gaussian entropy deficit by an amount
+between zero and `(k/2) log(n/k) + Ck`. -/
 theorem cor_5_2 (inp : PublishedInputs) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (d k : ℕ), 1 ≤ k →
@@ -152,7 +154,8 @@ theorem prop_5_3 :
   prop_5_3_proved
 
 /-- **Equation `(6.4)` (`eq:noise-det`)**: Determinant envelope bound
-`∫ Q_Γ(y) dy ≤ √(e^s det(I + (C₂² n / s) Γ))` for every `s > 0` and `Γ ≻ 0`. -/
+`∫ Q_Γ(y) dy ≤ √(e^s det(I + (C₂² n / s) Γ))` for isotropic log-concave `f` in dimension
+`n ≥ 1`, every `s > 0` and positive definite `Γ`. -/
 theorem eq_noise_det (inp : PublishedInputs) :
     ∃ C₂ : ℝ, 0 < C₂ ∧
       ∀ (n : ℕ), 1 ≤ n →
@@ -166,7 +169,8 @@ theorem eq_noise_det (inp : PublishedInputs) :
   exact eq_noise_det_of_profile hC₀ h5rot
 
 /-- **Lemma 6.1 (`lem:envelope`)**: Logarithmic integral bound
-`log ∫ Q_Γ(y) dy ≤ C √(n tr Γ)` for the Gaussian supremum-convolution envelope. -/
+`log ∫ Q_Γ(y) dy ≤ C √(n tr Γ)` for the Gaussian supremum-convolution envelope of an
+isotropic log-concave `f` in dimension `n ≥ 1`, with positive definite `Γ`. -/
 theorem lem_6_1 (inp : PublishedInputs) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (n : ℕ), 1 ≤ n →
@@ -176,8 +180,10 @@ theorem lem_6_1 (inp : PublishedInputs) :
   obtain ⟨C₀, hC₀, h5rot⟩ := thm_5_1_rotated inp
   exact lem_6_1_of_profile hC₀ h5rot
 
-/-- **Theorem 6.2 (`th:heat`)**: Entropy gain under independent subgaussian noise (`(6.5)`) and
-directional Fisher information bound under subspace Gaussian noise (`(6.6)`). -/
+/-- **Theorem 6.2 (`th:heat`)**. Given `PublishedInputs`, for isotropic log-concave
+sources in dimension `n ≥ 1`, bound the gain from independent noise with log-MGF at most
+`uᵀΓu/2` by (6.5) and the directional Fisher information after Gaussian convolution
+with covariance `t P_F` (`k ≥ 1`, `t > 0`) by (6.6). -/
 theorem thm_6_2 (inp : PublishedInputs) :
     ∃ C : ℝ, 0 < C ∧
       (∀ (n : ℕ), 1 ≤ n →
@@ -205,9 +211,10 @@ theorem noiseSpecParam_existsUnique {n : ℕ} (hn : 1 ≤ n)
     ∃! p : ℝ × ℝ, IsNoiseSpecParam Γ hΓ p.1 p.2 :=
   existsUnique_noiseSpecParam hn Γ hΓ
 
-/-- **Theorem 7.1 (`th:spectrum`)**: Sharp spectral entropy gain under independent subgaussian
-noise (`≤ L + C s`), matched by Gaussian noise `N(0, Γ)` on a rotated isotropic cube
-(`≥ max {c L, L - C s}`). -/
+/-- **Theorem 7.1 (`th:spectrum`)**. Given `PublishedInputs`, take `n ≥ 1`, `Γ ⪰ 0` and
+`(s,L)` solving (7.1) for Γ. Adding independent noise with log-MGF bounded by `uᵀΓu/2`
+to an isotropic log-concave source increases entropy by at most `L + C s`. With Gaussian
+noise `N(0,Γ)` a rotated variance-one cube gains at least `max {c L, L - C s}`. -/
 theorem thm_7_1 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       ∀ (n : ℕ), 1 ≤ n →
@@ -225,7 +232,8 @@ theorem thm_7_1 (inp : PublishedInputs) :
   exact thm_7_1_of_heat_and_det hC₆ hC₂ hheat hdet
 
 /-- **Corollary 7.2 (`cor:ranknoise`)**: Fixed-rank noise `Γ = t P_F` (`t > 0`, `dim F = k ≥ 1`):
-largest entropy gain is comparable to `k log(1 + √(n t / k))`, and equals
+over isotropic log-concave sources with independent noise satisfying the log-MGF bound
+for this same `Γ`, the largest entropy gain is comparable to `k log(1 + √(n t / k))`, and equals
 `(k/2) log(n t / k) + O(k)` when `n t / k ≥ 1`, realized on Gaussian noise and rotated cubes. -/
 theorem cor_7_2 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
@@ -316,9 +324,10 @@ theorem dispSpecParam_existsUnique {n : ℕ} (hn : 1 ≤ n)
     (∃! p : ℝ × ℝ, IsDispSpecParamTrunc Sig hSig p.1 p.2) :=
   ⟨existsUnique_dispSpecParam hn Sig hSig, existsUnique_dispSpecParamTrunc hn Sig hSig⟩
 
-/-- **Theorem 9.1 (`th:disp`)**: Sharp entropy-change order `B(Σ)` under a coupling with
-displacement second-moment matrix `E[δ δᵀ] ⪯ Σ`, for both general targets and isotropic
-log-concave targets (using truncated eigenvalues `min(λ_i, 1)`). -/
+/-- **Theorem 9.1 (`th:disp`)**. Given `PublishedInputs`, an isotropic log-concave source
+and `Σ ⪰ 0`, use (9.1) for general target densities with finite second moment, and its
+truncation for isotropic log-concave targets. Each lower example meets the same matrix
+budget for both displacements on one coupling. -/
 theorem thm_9_1 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       (∀ (n : ℕ), 1 ≤ n →
@@ -336,7 +345,11 @@ theorem thm_9_1 (inp : PublishedInputs) :
           (∃ (f g : Vec n → ℝ) (π : Measure (Vec n × Vec n)),
             IsotropicLogConcave f ∧ LogConcaveDensity g ∧
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
+            Integrable (fun z => euclidNormSq (z.2 - z.1)) π ∧
             LoewnerLE (dispSecondMoment π (fun z => z.2 - z.1)) Sig ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              Integrable (fun z => euclidNormSq (z.2 - M z.2)) π ∧
+              LoewnerLE (dispSecondMoment π (fun z => z.2 - M z.2)) Sig) ∧
             max (c * (s + L)) (L - C * s) ≤ diffEntropy g - diffEntropy f)) ∧
       (∀ (n : ℕ), 1 ≤ n →
         ∀ (Sig : Matrix (Fin n) (Fin n) ℝ) (hSig : Sig.PosSemidef) (s L : ℝ),
@@ -352,16 +365,29 @@ theorem thm_9_1 (inp : PublishedInputs) :
           (∃ (f g : Vec n → ℝ) (π : Measure (Vec n × Vec n)),
             IsotropicLogConcave f ∧ IsotropicLogConcave g ∧
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
+            Integrable (fun z => euclidNormSq (z.2 - z.1)) π ∧
             LoewnerLE (dispSecondMoment π (fun z => z.2 - z.1)) Sig ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              Integrable (fun z => euclidNormSq (z.2 - M z.2)) π ∧
+              LoewnerLE (dispSecondMoment π (fun z => z.2 - M z.2)) Sig) ∧
             max (c * (s + L)) (L - C * s) ≤ diffEntropy g - diffEntropy f)) := by
   obtain ⟨C₂, hC₂, hdet⟩ := eq_noise_det inp
-  exact thm_9_1_of_det hC₂ hdet
+  obtain ⟨c, C, hc, hC, hgen, hiso⟩ := thm_9_1_of_det hC₂ hdet
+  refine ⟨c, C, hc, hC, ?_, ?_⟩
+  · intro n hn S hS s L hspec
+    obtain ⟨upper, f, g, π, hf, hg, hπ, hbudget, hgain⟩ := hgen n hn S hS s L hspec
+    obtain ⟨hint, hcond⟩ := ConditionalDisplacement.matrix hf.logLaw hg hπ hbudget
+    exact ⟨upper, f, g, π, hf, hg, hπ, hint, hbudget, hcond, hgain⟩
+  · intro n hn S hS s L hspec
+    obtain ⟨upper, f, g, π, hf, hg, hπ, hbudget, hgain⟩ := hiso n hn S hS s L hspec
+    obtain ⟨hint, hcond⟩ := ConditionalDisplacement.matrix hf.logLaw hg.logLaw hπ hbudget
+    exact ⟨upper, f, g, π, hf, hg, hπ, hint, hbudget, hcond, hgain⟩
 
-/-- **Theorem 10.1 (`th:rank`)**: Sharp fixed-subspace `Lᵖ` one-sided bounds on entropy
-increase `D_{p,F}(w)` for displacements confined to a prescribed `k`-dimensional subspace `F`,
-for both general targets (`HasDensityFiniteFirstMoment`) and arbitrary isotropic targets
-(`IsotropicTarget`, capped at `min(w, √k)`), with matching even log-concave / even isotropic
-log-concave lower examples attaining the constraints on `Y - X` itself. -/
+/-- **Theorem 10.1 (`th:rank`)**. Given `PublishedInputs`, take an isotropic log-concave
+source, a fixed rank-`k` projection, `1 ≤ p ≤ ∞` and `w ≥ 0`. The upper bounds cover
+target densities with finite first moment and, for the capped rate, arbitrary isotropic
+target densities with finite second moment. In each case one even pair and one coupling
+satisfy the range and budget constraints for both displacements. -/
 theorem thm_10_1 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       (∀ (n k : ℕ), 1 ≤ k → k ≤ n →
@@ -389,6 +415,9 @@ theorem thm_10_1 (inp : PublishedInputs) :
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
             (∀ᵐ z ∂π, InRange P_F (z.2 - z.1)) ∧
             lpDispNorm p π (fun z => z.2 - z.1) ≤ ENNReal.ofReal w ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              (∀ᵐ z ∂π, InRange P_F (z.2 - M z.2)) ∧
+              lpDispNorm p π (fun z => z.2 - M z.2) ≤ ENNReal.ofReal w) ∧
             (t ≤ k32 → c * phiModulus p t ≤ diffEntropy g - diffEntropy f) ∧
             (k32 ≤ t →
               max (c * (k : ℝ)) ((k : ℝ) * Real.log (t / k32) - C * (k : ℝ)) ≤
@@ -418,12 +447,26 @@ theorem thm_10_1 (inp : PublishedInputs) :
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
             (∀ᵐ z ∂π, InRange P_F (z.2 - z.1)) ∧
             lpDispNorm p π (fun z => z.2 - z.1) ≤ ENNReal.ofReal w ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              (∀ᵐ z ∂π, InRange P_F (z.2 - M z.2)) ∧
+              lpDispNorm p π (fun z => z.2 - M z.2) ≤ ENNReal.ofReal w) ∧
             (t ≤ k32 → c * phiModulus p t ≤ diffEntropy g - diffEntropy f) ∧
             (k32 ≤ t →
               max (c * (k : ℝ)) ((k : ℝ) * Real.log (t / k32) - C * (k : ℝ)) ≤
                 diffEntropy g - diffEntropy f))) := by
   obtain ⟨C₀, hC₀, hprof⟩ := thm_5_1_rotated inp
-  exact thm_10_1_of_profile hC₀ hprof
+  obtain ⟨c, C, hc, hC, hgen, hiso⟩ := thm_10_1_of_profile hC₀ hprof
+  refine ⟨c, C, hc, hC, ?_, ?_⟩
+  · intro n k hk hkn P hP p hp w hw
+    obtain ⟨upper, f, g, π, hf, hfe, hg, hge, hπ, hF, hcost, hgain⟩ :=
+      hgen n k hk hkn P hP p hp w hw
+    have hcond := ConditionalDisplacement.subspace hf.logLaw hg hπ hp hF hcost
+    exact ⟨upper, f, g, π, hf, hfe, hg, hge, hπ, hF, hcost, hcond, hgain⟩
+  · intro n k hk hkn P hP p hp w hw
+    obtain ⟨upper, f, g, π, hf, hfe, hg, hge, hπ, hF, hcost, hgain⟩ :=
+      hiso n k hk hkn P hP p hp w hw
+    have hcond := ConditionalDisplacement.subspace hf.logLaw hg.logLaw hπ hp hF hcost
+    exact ⟨upper, f, g, π, hf, hfe, hg, hge, hπ, hF, hcost, hcond, hgain⟩
 
 /-- **Introduction Wasserstein modulus summary** (Section 1):
 Uniformly in `n ≥ 1`, `1 ≤ p ≤ ∞`, `w ≥ 0`, the sharp order of `sup |h(X) - h(Y)|` over

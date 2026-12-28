@@ -3038,8 +3038,8 @@ private lemma lpEnvelope_integral_bound
           simp only [List.map_cons, List.sum_cons, mul_add]
           congr 1; ring
         simp_rw [hstep]
-        -- Note: `lintegral_add_left'` needs measurability? Use `lintegral_mono`? No, `lintegral_add_left_le`?
-        -- Actually `a ↦ volume (projPrefix ... (K a))` is MONOTONE (hence measurable!) since `K a` is monotone in `a`!
+        -- The sets grow with the level parameter, so projected volumes are measurable.
+
         have hvol_meas : ∀ (Q : Matrix (Fin n) (Fin n) ℝ),
             Measurable (fun a : ℝ => volume (projPrefix (n - j) (Nat.sub_le n j) '' (Q.mulVec '' K a))) := fun Q => by
           refine Monotone.measurable fun a₁ a₂ ha => measure_mono ?_

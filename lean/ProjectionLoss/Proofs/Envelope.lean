@@ -17,7 +17,7 @@ We prove:
 1. Exact Minkowski volume expansion for adding a segment `[-w, w]` and a finite zonotope to any
    compact convex set `K ⊂ ℝ^n` (`volume_add_segment`, `volume_add_zonotope`).
 2. Rademacher Khintchine `L¹–L²` inequality and exact inclusion of any PSD ellipsoid
-   `E = D^{1/2} B_2^n` inside the scaled Rademacher zonotope (`ellipsoid_subset_rademacherZonotope`),
+   `E = D^{1/2} B_2^n` inside the scaled Rademacher zonotope (`diagEllipsoid_subset_radZonotope`),
    yielding the general Minkowski ellipsoid volume expansion (`volume_add_diagEllipsoid_le`).
 3. Exact Cauchy–Binet second-moment identity for Rademacher parallelepiped volumes
    (`rademacher_parVol_sq_avg`).
@@ -3767,7 +3767,8 @@ theorem eq_noise_det_of_profile {C₀ : ℝ} (hC₀ : 0 < C₀)
 
 /-- **Lemma 6.1 (`lem_6_1_of_profile`)**:
 From the rotated shadow profile bound `hprof` with constant `C₀ > 0`, there is a universal
-constant `C > 0` such that `log ∫ Q_Γ(y) dy ≤ C √(n tr Γ)`. -/
+constant `C > 0` such that `log ∫ Q_Γ(y) dy ≤ C √(n tr Γ)` for `n ≥ 1`,
+isotropic log-concave `f` and positive definite `Γ`. -/
 theorem lem_6_1_of_profile {C₀ : ℝ} (hC₀ : 0 < C₀)
     (hprof : ∀ (d k : ℕ), 1 ≤ k →
       ∀ (f : Vec (d + k) → ℝ), IsotropicLogConcave f →

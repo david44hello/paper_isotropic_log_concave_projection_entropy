@@ -13,9 +13,9 @@ namespace ProjectionLoss.Examples
 /-!
 # Concrete Non-Vacuous Witnesses
 
-Verifies that our core definitions (`IsConvexBody`, `IsOrthProj`, `IsOrthogonalMatrix`,
-`IsNoiseSpecParam`, `IsDispSpecParam`, `phiModulus`, `IsEvenDensity`) are inhabited by
-non-degenerate standard objects (`isoCube 1 = [-√3, √3]`, `1 : Matrix`, etc.).
+The cube is a convex body with an even density. The identity is orthogonal and
+projects onto the full space. The last three results evaluate the modulus.
+See `Proofs/SpecParamExist.lean` for existence and uniqueness of spectral parameters.
 -/
 
 theorem isoCube_convexBody (n : ℕ) : IsConvexBody (isoCube n) := by

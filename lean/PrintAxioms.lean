@@ -2,6 +2,8 @@
 module
 import ProjectionLoss
 
+-- All 20 public paper statements, including the 12 comparison targets.
+-- The transfer lemmas for both displacements are used by thm_9_1 and thm_10_1.
 #check @ProjectionLoss.lem_2_1
 #print axioms ProjectionLoss.lem_2_1
 #check @ProjectionLoss.thm_3_1

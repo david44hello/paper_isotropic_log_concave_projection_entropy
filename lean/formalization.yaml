@@ -2,37 +2,39 @@ version: v0.4
 project:
   name: "Sharp projection entropy loss, subgaussian noise gain, and Wasserstein entropy continuity for isotropic log-concave laws"
   description: >-
-    Formalization of version 1 of "Rotated Cubes Attain Sharp Rates for Entropy Deficit Loss
-    Under Projection and Entropy Gain Under Subgaussian Noise". Given five explicit published
-    and classical hypotheses bundled in ProjectionLoss.PublishedInputs (Liu-Sun-Xiong v2
-    concavity of an optimized Gaussian log-integral for n >= 2 and even q >= 2n + 20,
-    Klartag-Lehec / Klartag isotropic constant bound, Letwin quadratic-form variance bound,
-    classical convex boundary geometry, and a family of measurable localization states for
-    mean-zero identity-covariance tilted body densities satisfying the specified tilt, moment,
-    exit, and stopped C^2 Ito expectation identities), Lean proves:
-    the centered linear-field boundary estimate with constant 93 (ProjectionLoss.thm_3_1,
-    Theorem 3.1); the fiber-pair residual covariance determinant and isotropic projection-to-volume
-    bound (ProjectionLoss.thm_4_1, Theorem 4.1); the functional shadow integral bound in an
-    arbitrary orthogonal frame (ProjectionLoss.thm_5_1_rotated, Theorem 5.1); the Gaussian
-    entropy deficit loss bound under the projection deleting the last k coordinates
-    (ProjectionLoss.cor_5_2, Corollary 5.2); the
-    subgaussian noise entropy gain and directional subspace Fisher information bound
-    (ProjectionLoss.thm_6_2, Theorem 6.2); the sharp spectral entropy gain and rotated-cube
-    Gaussian lower bound (ProjectionLoss.thm_7_1, Theorem 7.1); the uniform L^p Wasserstein
-    and trace-root entropy continuity modulus (ProjectionLoss.thm_8_1, Theorem 8.1); the
-    sharp matrix-constrained displacement entropy order (ProjectionLoss.thm_9_1, Theorem 9.1);
-    and the sharp fixed-subspace L^p one-sided bounds on entropy increase for general and
-    arbitrary isotropic targets with matching lower examples (ProjectionLoss.thm_10_1,
-    Theorem 10.1). General targets have Lebesgue densities and finite first moment (with
-    finite second moment required in Theorem 8.1 (8.3) and Theorem 9.1); Theorem 8.1 assumes
-    finite relevant transport cost; isotropic targets in Theorem 10.1 have Lebesgue densities,
-    finite second moment, zero mean, and identity covariance. Unconditionally, using zero
-    external hypotheses beyond Lean's three standard axioms, Lean proves simultaneous
-    Wasserstein transport sharpness across all 1 <= p <= infinity via even isotropic
-    log-concave laws (ProjectionLoss.prop_8_2, Proposition 8.2), along with three companion
-    results in ProjectionLoss.Paper.Statements (Proposition 5.3 and both spectral-parameter
-    uniqueness theorems); seven further companion results in ProjectionLoss.Paper.Statements
-    (including Equation (6.4)) are proved from PublishedInputs (or its components).
+    Version 1 concerns entropy of isotropic log-concave laws. Two results use no external
+    mathematical assumptions. In Proposition 5.3 (ProjectionLoss.prop_5_3), for n = km one
+    rotation of a variance-one cube realizes both the exact shadow integral and sharp
+    projection deficit loss up to an additive O(k). In Proposition 8.2
+    (ProjectionLoss.prop_8_2), one even isotropic log-concave pair at each small scale
+    gives transport sharpness simultaneously for all exponents from one to infinity.
+    Ten results assume ProjectionLoss.PublishedInputs. Its five inputs are the
+    Liu-Sun-Xiong concavity bound, the Klartag-Lehec and Klartag isotropic constant
+    bound, Letwin's variance bound, convex boundary geometry and measurable localization
+    states with tilt, moment, stopping inequalities and stopped generator identities in
+    expectation. Under these hypotheses Theorem 3.1 (ProjectionLoss.thm_3_1) gives the
+    centered linear-field boundary estimate with constant 93. Theorem 4.1
+    (ProjectionLoss.thm_4_1) bounds the residual covariance determinant and the isotropic
+    projection-to-volume ratio. Theorem 5.1 (ProjectionLoss.thm_5_1_rotated) bounds the
+    shadow integral in every orthogonal frame. Corollary 5.2 (ProjectionLoss.cor_5_2)
+    bounds Gaussian entropy deficit loss on deleting the last k coordinates.
+    For isotropic log-concave sources and independent noise with log-MGF bounded by
+    u^T Gamma u / 2, Theorem 6.2 (ProjectionLoss.thm_6_2) bounds the entropy gain and,
+    for Gaussian noise on a subspace, directional Fisher information. Theorem 7.1
+    (ProjectionLoss.thm_7_1) gives the sharp bound with spectral parameters from (7.1)
+    for the same Gamma and a rotated-cube lower witness with Gaussian noise of covariance
+    Gamma. Theorem 8.1 (ProjectionLoss.thm_8_1) gives the finite-cost transport modulus
+    and the trace-root estimate with finite second moment. The introduction's
+    all-budget result (ProjectionLoss.intro_modulus_order) bounds the absolute
+    entropy difference for isotropic log-concave pairs above and constructs pairs
+    matching the order min(Phi_p(nw), n) at every nonnegative Wasserstein budget w.
+    Theorem 9.1 (ProjectionLoss.thm_9_1) gives sharp bounds under a displacement
+    second-moment matrix constraint for target densities with finite second moment
+    and the truncated rate for isotropic log-concave targets. Theorem 10.1
+    (ProjectionLoss.thm_10_1) treats L^p displacement in a fixed subspace for target
+    densities with finite first moment and gives the capped rate for isotropic
+    target densities with finite second moment. In both theorems each lower example
+    satisfies both ordinary and conditional constraints on the same coupling.
   authors: [Dave Goel]
   license: CC-BY-NC-SA-4.0
   responsible_maintainers: [Dave Goel]
@@ -174,7 +176,15 @@ related_formalizations:
   note: "Selected definitions and lemmas for Boltzmann entropy and internal energy under LogConcaveEntropy278/Port/TauCeti."
 - id: https://github.com/google-deepmind/formal-papers
   relationship: builds-on
-  note: "Selected differential entropy and log-concave definitions under LogConcaveEntropy278/Port/PaperLib and LogConcaveEntropy278/Port/Papers."
+  note: >-
+    LogConcaveEntropy278/Port/PaperLib retains relative differential entropy and
+    integrals of quadratic forms for Gaussian relative entropy. The structures
+    LogConcaveDensity and IsotropicLogConcave are local to ProjectionLoss/Defs/Basic.lean.
+- id: https://github.com/google-deepmind/formal-papers-2026
+  relationship: builds-on
+  note: >-
+    LogConcaveEntropy278/Port/Papers/arxiv_2605_04246 retains covariance positivity,
+    Euclidean differential entropy, Gaussian entropy and relative entropy identities.
 - id: https://github.com/EllipticRegularityLean/EllipticRegularityLean
   relationship: builds-on
   note: "Brunn-Minkowski inequality for compact sets under ProjectionLoss/Brunn, used in FiberPairs.lean."
@@ -201,27 +211,23 @@ artifacts:
 summary:
   title: "Sharp projection entropy loss, subgaussian noise gain, and Wasserstein entropy continuity for isotropic log-concave laws"
   abstract: >-
-    Formalizes ten compared results of version 1 of the paper in RegistryChallenge (eight
-    theorems, Corollary 5.2, and Proposition 8.2), which are among the 20 statements in
-    ProjectionLoss.Paper.Statements, proving Proposition 8.2 and Proposition 5.3
-    unconditionally, Lemma 2.1 from LiuSunXiongInput and ConvexBoundaryGeometry, and deriving
-    Theorems 3.1, 4.1, 5.1, Corollary 5.2, and Theorems 6.2, 7.1, 8.1, 9.1, and 10.1 from five
-    explicit published and classical hypotheses in PublishedInputs, using only Lean's three
-    standard axioms.
+    Lean proves sharp projection loss on rotated cubes and simultaneous transport
+    sharpness without external mathematical inputs. Given five explicit external
+    hypotheses, Lean derives geometric estimates, sharp entropy gain under independent
+    subgaussian noise and transport bounds for isotropic log-concave sources.
+    The matrix and fixed-subspace lower examples satisfy both displacement constraints.
+    The comparison covers twelve of the twenty statements for version 1.
 status:
   scope: >-
-    Ten compared results of version 1 are compared in RegistryChallenge (eight theorems,
-    Corollary 5.2, and Proposition 8.2): Theorems 3.1, 4.1, 5.1 (arbitrary orthogonal frame),
-    Corollary 5.2, Theorems 6.2, 7.1, 8.1, Proposition 8.2, Theorem 9.1, and Theorem 10.1.
-    Ten companion statements (Lemma 2.1, coordinate-split Theorem 5.1, introductory shift bound,
-    Proposition 5.3, Equation (6.4), Lemma 6.1, Corollary 7.2, both spectral-parameter
-    existence/uniqueness theorems, and the introductory Wasserstein modulus summary) are proved
-    in ProjectionLoss.Paper.Statements and excluded from the RegistryChallenge comparison.
-    Proposition 8.2 uses zero external mathematical hypotheses; the other nine compared results
-    are parameterized by the explicit structure PublishedInputs (including the local SDE
-    coefficients of equations (3.3)-(3.4) of this paper from Eldan 2013 Lemma 2.1 (13) and
-    Song-Zhang v3 Def. 4.6 / Lemmas 4.7-4.8 / proof of Lemma 4.12 p. 29 / App. A.1 in
-    EldanLocalizationSystem.ito_formula, plus classical Federer/Schneider ConvexBoundaryGeometry).
+    RegistryChallenge compares Theorems 3.1, 4.1, 5.1 in an arbitrary orthogonal
+    frame, Corollary 5.2, Proposition 5.3, Theorems 6.2, 7.1 and 8.1, Proposition 8.2,
+    Theorems 9.1 and 10.1 and the introductory Wasserstein modulus order.
+    Both propositions are unconditional. The other ten results use PublishedInputs.
+    Eight companion results remain in ProjectionLoss.Paper.Statements.
+    The two spectral existence and uniqueness results are unconditional.
+    Lemma 2.1 uses LiuSunXiongInput and ConvexBoundaryGeometry. The coordinate form
+    of Theorem 5.1, the introductory shift bound, Equation (6.4), Lemma 6.1 and
+    Corollary 7.2 use PublishedInputs.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -232,19 +238,23 @@ automation:
     tool_setup: "Gemini and ChatGPT wrote the Lean files."
 fidelity:
   divergences: >-
-    Theorem 9.1 (general targets) adds the hypothesis that nu_Y has finite second moment so
-    the Bochner integral defining dispSecondMoment is genuinely integrable (this follows
-    mathematically from the paper's hypotheses; in Theorem 8.1 (8.3) the paper states the same
-    finite second moment hypothesis). In Theorems 9.1 and 10.1, upper bounds are stated for
-    both conditional and unconditioned displacements while lower witnesses satisfy the stricter
-    unconditioned displacement constraint on Y - X; the conditional-Jensen deduction from Y - X
-    to Y - E[X | Y] is not stated as a separate Lean theorem, so the lower bounds for
-    Y - E[X | Y] are not Lean statements. In Theorem 6.2, subspaceFisher uses directional
+    In Theorem 8.1 the norm and Wasserstein bounds require finite corresponding cost,
+    and the trace-root estimate requires finite second moment. The general upper bound
+    of Theorem 9.1 explicitly requires a finite second moment of the target.
+    This avoids a default Bochner integral for nonintegrable entries. The condition
+    follows from genuine finite displacement moments and the source second moment,
+    since the conditional mean is square integrable as well. This deduction is implicit.
+    In both branches of Theorem 9.1 the lower example includes square integrability
+    of both displacements. In Theorem 6.2, subspaceFisher uses directional
     derivatives along P_F e_i in F directly. In Theorem 10.1, the isotropic-target upper bound
     holds for any IsotropicTarget measure nu_Y (not necessarily log-concave). Corollary 5.2 is
     stated for the coordinate projection deleting the last k coordinates. Three introductory
     remarks ((1.2) for an arbitrary k-plane, cube lower bounds for n not divisible by k, and
     order sqrt(n) necessity in the shift bound) are not stated in Lean.
+    Lean assumes the general radialShell and affineSurfaceIntegral change-of-variables
+    facts used in the proofs of Lemma 2.1 and Theorem 3.1. It assumes existence of local
+    localization states and stopped generator identities with the coefficients for
+    f, m, A and L derived in Section 3. Lean proves nonexplosion from these inputs.
 review:
   status: agent-reviewed
   reviewers: [Claude]
@@ -268,11 +278,15 @@ alignment:
     lean: ProjectionLoss.cor_5_2
     module: RegistryChallenge
     status: proved
+  - source: "Proposition 5.3. One rotated variance-one cube realizes the shadow integral and the deficit estimate for n = km (unconditional)"
+    lean: ProjectionLoss.prop_5_3
+    module: RegistryChallenge
+    status: proved
   - source: "Theorem 6.2. Subgaussian noise entropy gain and subspace directional Fisher information bound (given PublishedInputs)"
     lean: ProjectionLoss.thm_6_2
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 7.1. Sharp spectral entropy gain under subgaussian noise with rotated-cube Gaussian lower bound (given PublishedInputs)"
+  - source: "Theorem 7.1. Sharp gain for isotropic log-concave sources with independent noise satisfying the log-MGF bound for the matrix in (7.1) and a rotated-cube Gaussian lower bound (given PublishedInputs)"
     lean: ProjectionLoss.thm_7_1
     module: RegistryChallenge
     status: proved
@@ -284,11 +298,15 @@ alignment:
     lean: ProjectionLoss.prop_8_2
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 9.1. Sharp matrix-constrained displacement entropy bounds for general and isotropic log-concave targets (given PublishedInputs)"
+  - source: "Theorem 9.1. Both displacements for target densities with finite second moment and for isotropic log-concave targets with truncated spectrum (given PublishedInputs)"
     lean: ProjectionLoss.thm_9_1
     module: RegistryChallenge
     status: proved
-  - source: "Theorem 10.1. Sharp fixed-subspace L^p one-sided bounds on entropy increase for general and arbitrary isotropic targets with matching lower examples (given PublishedInputs)"
+  - source: "Theorem 10.1. Sharp fixed-subspace L^p bounds for target densities of finite first moment and the capped isotropic case with joint lower examples for both displacements (given PublishedInputs)"
     lean: ProjectionLoss.thm_10_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Introduction. Sharp Wasserstein modulus order for isotropic log-concave pairs at every budget and exponent from one to infinity (given PublishedInputs)"
+    lean: ProjectionLoss.intro_modulus_order
     module: RegistryChallenge
     status: proved

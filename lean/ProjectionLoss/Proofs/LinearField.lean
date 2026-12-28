@@ -3617,7 +3617,7 @@ theorem thm_3_1_isotropic
         dot (B.ν x) (x - sys.m_t t ω) *
         tiltedExt (P + sys.H_t t ω) (b - sys.θ_t t ω) (sys.Z_t t ω) x ∂B.dS) ≤
         quadForm (sys.L_t t ω) (M.mulVec (sys.m_t t ω)) := hlem.trans hquad_le
-    -- Convert Bochner integral to lintegral and rewrite `tiltedExt_t = f_t * tiltedExt` on `frontier K ⊆ K`:
+    -- Use the tilt identity on the frontier, which lies in the compact body.
     have hint_bdy : Integrable (fun x => (dot (B.ν x) (M.mulVec (sys.m_t t ω))) ^ 2 /
         dot (B.ν x) (x - sys.m_t t ω) *
         tiltedExt (P + sys.H_t t ω) (b - sys.θ_t t ω) (sys.Z_t t ω) x) B.dS := by

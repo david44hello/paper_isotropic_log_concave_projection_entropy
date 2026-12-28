@@ -1219,7 +1219,7 @@ theorem kblock_small_witness {k m' : ℕ} (hk : 1 ≤ k) {a : ℝ} (ha : 0 < a)
     refine measure_congr ?_
     filter_upwards [hae_μU_body] with u hu
     exact mem_condSetU_iff_T_all ha hu
-  -- Markov bound on `μZ (condSetZ)ᶜ ≤ 1 / 500` and `μZ (condSetZ_omit i) ≥ 1 / 2`!
+  -- Estimate the expected total excess before applying Markov's inequality.
   have hE_sumB : (∫⁻ u' : Fin k → Vec m' × ℝ,
       ENNReal.ofReal (∑ i : Fin k, B_exc m' a (u' i).1 (u' i).2) ∂μZ) ≤
       ENNReal.ofReal (4 * a * d) := by

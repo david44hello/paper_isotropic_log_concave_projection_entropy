@@ -6,14 +6,11 @@ public import Mathlib
 # Rotated Cubes Attain Sharp Rates for Entropy Deficit Loss Under Projection and Entropy Gain Under Subgaussian Noise
 
 Standalone comparison target (`RegistryChallenge`) for version 1 of the paper.
-States the 10 compared main theorems (`thm_3_1`, `thm_4_1`, `thm_5_1_rotated`, `cor_5_2`,
-`thm_6_2`, `thm_7_1`, `thm_8_1`, `prop_8_2`, `thm_9_1`, `thm_10_1`) together with their exact
-definitions and explicit typed external inputs (`PublishedInputs`).
-The proofs with identical names live in `ProjectionLoss.Paper.Statements` (re-exported by
-`RegistrySolution`). All 10 companion results (`lem_2_1`, `thm_5_1`, `intro_shift_bound`,
-`prop_5_3`, `eq_noise_det`, `lem_6_1`, `noiseSpecParam_existsUnique`, `cor_7_2`,
-`dispSpecParam_existsUnique`, `intro_modulus_order`) are also proved in
-`ProjectionLoss.Paper.Statements`.
+The 12 targets include both the projection and the noise sharpness examples, the
+all-budget Wasserstein order and joint witnesses for both displacement constraints.
+Propositions 5.3 and 8.2 require no external mathematical inputs. The remaining ten
+theorems use `PublishedInputs`. The proofs with identical names and eight further
+results live in `ProjectionLoss.Paper.Statements`, re-exported by `RegistrySolution`.
 -/
 
 @[expose] public section
@@ -615,9 +612,26 @@ theorem cor_5_2 (inp : PublishedInputs) :
             (k : ℝ) / 2 * Real.log (((d + k : ℕ) : ℝ) / (k : ℝ)) + C * (k : ℝ) := by
   sorry
 
-/-- **Theorem 6.2 (`th:heat`)**: Entropy gain under independent subgaussian noise (`(6.5)`) and
-directional Fisher information bound under subspace Gaussian noise (`(6.6)`), for `n ≥ 1`,
-`k ≥ 1`, `t > 0`, given `PublishedInputs`. -/
+/-- **Proposition 5.3 (`prop:cube`)**: Sharpness on rotated variance-one cubes.
+For `n = k m` (`d = k(m - 1)`, `d + k = k m`), there is an orthogonal rotation deleting `k`
+coordinates with `R = (√(m/12))^k` and `D(Y, Z) - D(Y) = (k/2) log m + O(k)`.
+Uses ZERO external inputs (only Lean's three standard axioms). -/
+theorem prop_5_3 :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ (k m : ℕ), 1 ≤ k → 1 ≤ m →
+        let d := k * (m - 1)
+        ∃ (Q : Matrix (Fin (d + k)) (Fin (d + k)) ℝ), IsOrthogonalMatrix Q ∧
+          let f : Vec d × Vec k → ℝ :=
+            fun z => rotateDensity Q (isoCubeDensity (d + k)) (coordJoin z.1 z.2)
+          shadowIntegral f = (Real.sqrt ((m : ℝ) / 12)) ^ k ∧
+          |(gaussDeficit (f ∘ coordSplit d k) - gaussDeficit (marginalFst f)) -
+              (k : ℝ) / 2 * Real.log (m : ℝ)| ≤ C * (k : ℝ) := by
+  sorry
+
+/-- **Theorem 6.2 (`th:heat`)**. Given `PublishedInputs`, for isotropic log-concave
+sources in dimension `n ≥ 1`, bound the gain from independent noise with log-MGF at most
+`uᵀΓu/2` by (6.5) and the directional Fisher information after Gaussian convolution
+with covariance `t P_F` (`k ≥ 1`, `t > 0`) by (6.6). -/
 theorem thm_6_2 (inp : PublishedInputs) :
     ∃ C : ℝ, 0 < C ∧
       (∀ (n : ℕ), 1 ≤ n →
@@ -637,9 +651,10 @@ theorem thm_6_2 (inp : PublishedInputs) :
             C * Real.sqrt ((n : ℝ) * (k : ℝ) * t)) := by
   sorry
 
-/-- **Theorem 7.1 (`th:spectrum`)**: Sharp spectral entropy gain under independent subgaussian
-noise (`≤ L + C s`), matched by Gaussian noise `N(0, Γ)` on a rotated variance-one cube
-(`≥ max {c L, L - C s}`), for `n ≥ 1` and `Γ ⪰ 0`, given `PublishedInputs`. -/
+/-- **Theorem 7.1 (`th:spectrum`)**. Given `PublishedInputs`, take `n ≥ 1`, `Γ ⪰ 0` and
+`(s,L)` solving (7.1) for Γ. Adding independent noise with log-MGF bounded by `uᵀΓu/2`
+to an isotropic log-concave source increases entropy by at most `L + C s`. With Gaussian
+noise `N(0,Γ)` a rotated variance-one cube gains at least `max {c L, L - C s}`. -/
 theorem thm_7_1 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       ∀ (n : ℕ), 1 ≤ n →
@@ -711,10 +726,10 @@ theorem prop_8_2 :
             phiModulus p ((n : ℝ) * (wassersteinDist p f g).toReal) ≤ C * (n : ℝ) * a := by
   sorry
 
-/-- **Theorem 9.1 (`th:disp`)**: Sharp entropy-change order `B(Σ)` under a coupling with
-displacement second-moment matrix `E[δ δᵀ] ⪯ Σ` (`n ≥ 1`, `Σ ⪰ 0`), for both general targets
-with finite second moment and isotropic log-concave targets (using truncated eigenvalues
-`min(λ_i, 1)`), with ordinary-displacement lower witnesses, given `PublishedInputs`. -/
+/-- **Theorem 9.1 (`th:disp`)**. Given `PublishedInputs`, an isotropic log-concave source
+and `Σ ⪰ 0`, use (9.1) for general target densities with finite second moment, and its
+truncation for isotropic log-concave targets. Each lower example meets the same matrix
+budget for both displacements on one coupling. -/
 theorem thm_9_1 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       (∀ (n : ℕ), 1 ≤ n →
@@ -732,7 +747,11 @@ theorem thm_9_1 (inp : PublishedInputs) :
           (∃ (f g : Vec n → ℝ) (π : Measure (Vec n × Vec n)),
             IsotropicLogConcave f ∧ LogConcaveDensity g ∧
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
+            Integrable (fun z => euclidNormSq (z.2 - z.1)) π ∧
             LoewnerLE (dispSecondMoment π (fun z => z.2 - z.1)) Sig ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              Integrable (fun z => euclidNormSq (z.2 - M z.2)) π ∧
+              LoewnerLE (dispSecondMoment π (fun z => z.2 - M z.2)) Sig) ∧
             max (c * (s + L)) (L - C * s) ≤ diffEntropy g - diffEntropy f)) ∧
       (∀ (n : ℕ), 1 ≤ n →
         ∀ (Sig : Matrix (Fin n) (Fin n) ℝ) (hSig : Sig.PosSemidef) (s L : ℝ),
@@ -748,16 +767,19 @@ theorem thm_9_1 (inp : PublishedInputs) :
           (∃ (f g : Vec n → ℝ) (π : Measure (Vec n × Vec n)),
             IsotropicLogConcave f ∧ IsotropicLogConcave g ∧
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
+            Integrable (fun z => euclidNormSq (z.2 - z.1)) π ∧
             LoewnerLE (dispSecondMoment π (fun z => z.2 - z.1)) Sig ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              Integrable (fun z => euclidNormSq (z.2 - M z.2)) π ∧
+              LoewnerLE (dispSecondMoment π (fun z => z.2 - M z.2)) Sig) ∧
             max (c * (s + L)) (L - C * s) ≤ diffEntropy g - diffEntropy f)) := by
   sorry
 
-/-- **Theorem 10.1 (`th:rank`)**: Sharp fixed-subspace `Lᵖ` one-sided bounds on entropy
-increase `D_{p,F}(w)` for displacements confined to a prescribed `k`-dimensional subspace `F`
-(`1 ≤ k ≤ n`, `1 ≤ p ≤ ∞`, `w ≥ 0`), for both general targets (`HasDensityFiniteFirstMoment`)
-and arbitrary isotropic targets (`IsotropicTarget`, capped at `min(w, √k)`), with matching
-even log-concave / even isotropic log-concave lower examples attaining the constraints on
-`Y - X` itself, given `PublishedInputs`. -/
+/-- **Theorem 10.1 (`th:rank`)**. Given `PublishedInputs`, take an isotropic log-concave
+source, a fixed rank-`k` projection, `1 ≤ p ≤ ∞` and `w ≥ 0`. The upper bounds cover
+target densities with finite first moment and, for the capped rate, arbitrary isotropic
+target densities with finite second moment. In each case one even pair and one coupling
+satisfy the range and budget constraints for both displacements. -/
 theorem thm_10_1 (inp : PublishedInputs) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       (∀ (n k : ℕ), 1 ≤ k → k ≤ n →
@@ -785,6 +807,9 @@ theorem thm_10_1 (inp : PublishedInputs) :
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
             (∀ᵐ z ∂π, InRange P_F (z.2 - z.1)) ∧
             lpDispNorm p π (fun z => z.2 - z.1) ≤ ENNReal.ofReal w ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              (∀ᵐ z ∂π, InRange P_F (z.2 - M z.2)) ∧
+              lpDispNorm p π (fun z => z.2 - M z.2) ≤ ENNReal.ofReal w) ∧
             (t ≤ k32 → c * phiModulus p t ≤ diffEntropy g - diffEntropy f) ∧
             (k32 ≤ t →
               max (c * (k : ℝ)) ((k : ℝ) * Real.log (t / k32) - C * (k : ℝ)) ≤
@@ -814,10 +839,28 @@ theorem thm_10_1 (inp : PublishedInputs) :
             IsCoupling π f (LogConcaveEntropy278.densityMeasure volume g) ∧
             (∀ᵐ z ∂π, InRange P_F (z.2 - z.1)) ∧
             lpDispNorm p π (fun z => z.2 - z.1) ≤ ENNReal.ofReal w ∧
+            (∃ M : Vec n → Vec n, IsCondMean π M ∧
+              (∀ᵐ z ∂π, InRange P_F (z.2 - M z.2)) ∧
+              lpDispNorm p π (fun z => z.2 - M z.2) ≤ ENNReal.ofReal w) ∧
             (t ≤ k32 → c * phiModulus p t ≤ diffEntropy g - diffEntropy f) ∧
             (k32 ≤ t →
               max (c * (k : ℝ)) ((k : ℝ) * Real.log (t / k32) - C * (k : ℝ)) ≤
                 diffEntropy g - diffEntropy f))) := by
+  sorry
+
+/-- **Introduction Wasserstein modulus summary** (Section 1):
+Uniformly in `n ≥ 1`, `1 ≤ p ≤ ∞`, `w ≥ 0`, the sharp order of `sup |h(X) - h(Y)|` over
+isotropic log-concave pairs with `W_p(X, Y) ≤ w` is `min(Φ_p(n w), n)`. -/
+theorem intro_modulus_order (inp : PublishedInputs) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      ∀ (n : ℕ), 1 ≤ n → ∀ (p : ℝ≥0∞), 1 ≤ p → ∀ (w : ℝ), 0 ≤ w →
+        let target := min (phiModulus p ((n : ℝ) * w)) (n : ℝ)
+        (∀ (f g : Vec n → ℝ), IsotropicLogConcave f → IsotropicLogConcave g →
+          wassersteinDist p f g ≤ ENNReal.ofReal w →
+          |diffEntropy g - diffEntropy f| ≤ C * target) ∧
+        (∃ (f g : Vec n → ℝ), IsotropicLogConcave f ∧ IsotropicLogConcave g ∧
+          wassersteinDist p f g ≤ ENNReal.ofReal w ∧
+          c * target ≤ |diffEntropy g - diffEntropy f|) := by
   sorry
 
 end ProjectionLoss

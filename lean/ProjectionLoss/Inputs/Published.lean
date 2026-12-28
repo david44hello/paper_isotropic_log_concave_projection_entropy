@@ -144,18 +144,18 @@ Thm. 3.3.6; Revuz & Yor 1999, Thm. IV.3.3):
 
 Given a centered isotropic tilted probability density `ρ` on a convex body `K ⊂ ℝ^n` (`n ≥ 1`),
 this structure packages a family of measurable localization states
-`(θ_t, H_t, Z_t, f_t, m_t, A_t, L_t, S_t)` together with parameter-ball exit times `τ_k`
-(increasing to `τ_exp = ⨆ k, τ_k`) and trace hitting times `σ_b` for `{tr L_t ≥ b}`,
-satisfying the tilt, moment, exit, and stopped expectation identities supplied by a local
-stochastic localization solution (without demanding a pathwise SDE, Brownian motion, or
-filtration inside Lean).
+`(θ_t, H_t, Z_t, f_t, m_t, A_t, L_t, S_t)` with tilt and moment identities. The measurable
+times `τ_k` increase to their supremum. The squared parameter norm is at most `k²`
+through `τ_k` and at least `k²` at finite `τ_k`. For `b > n`, before the supremum,
+`tr L` is at most `b` through `σ_b` and at least `b` at finite `σ_b` in this interval.
+Earlier equality is allowed. The fields do not specify a first passage time.
 
 The `ito_formula` field supplies the drift and diffusion coefficients in equations `(3.3)–(3.4)`
 of this paper for `(θ_t, H_t, m_t, A_t, L_t, f_t(x))` (evaluated at any `x ∈ K`, including
 boundary points via Eldan Lemma 2.1 (13) and Song–Zhang App. A.1, with inverse-covariance
 coefficients from Song–Zhang proof of Lemma 4.12 p. 29) together with the stopped expectation
 form of multidimensional `C²` Itô's formula for an arbitrary `C²` function
-`Φ : EldanState n → ℝ` stopped at `τ = τ_k k` or `τ = min (τ_k k) (σ_b b_lvl)`. Nonexplosion
+`Φ : EldanState n → ℝ` stopped at `τ = τ_k k` or `τ = min (τ_k k) (σ_b b_lvl)` for `b_lvl > n`. Nonexplosion
 (`τ_exp = ∞` a.s.), the moment bounds on `T_t^p`, the peak bound on `f_t(x)`, the boundary mean
 ODE `(3.6)`, the drift bounds and Gronwall–Fatou estimates on `R_t` and `J_t`, and the final
 weighted Cauchy–Schwarz inequality with constant `93` are ALL proved in Lean in
@@ -166,8 +166,7 @@ structure EldanLocalizationSystem {n : ℕ} (K : Set (Vec n))
   instMeas : MeasurableSpace Ω
   prob : Measure Ω
   isProb : IsProbabilityMeasure prob
-  -- Parameter-ball exit times `τ_k` (increasing to explosion time `τ_exp = ⨆ k, τ_k`)
-  -- and trace hitting times `σ_b` for `{tr L_t ≥ b}`:
+  -- Measurable times for the parameter and trace bounds.
   τ_k : ℕ → Ω → ℝ≥0∞
   σ_b : ℝ → Ω → ℝ≥0∞
   meas_τ_k : ∀ k, Measurable (τ_k k)
@@ -212,7 +211,7 @@ structure EldanLocalizationSystem {n : ℕ} (K : Set (Vec n))
         ((CFC.sqrt (A_t t ω))⁻¹.mulVec (x - m_t t ω) j) *
         ((CFC.sqrt (A_t t ω))⁻¹.mulVec (x - m_t t ω) k) *
         (f_t t ω x * ρ x)
-  -- Compact-exit and hitting-time characterizations (by path continuity):
+  -- Weak inequalities through the stops and at finite stops.
   τ_k_exit : ∀ k, ∀ t ≥ 0, ∀ ω, τ_k k ω ≤ ENNReal.ofReal t →
     (k : ℝ) ^ 2 ≤
       euclidNormSq (θ_t (τ_k k ω).toReal ω) + frobNormSq (H_t (τ_k k ω).toReal ω)
@@ -234,9 +233,7 @@ structure EldanLocalizationSystem {n : ℕ} (K : Set (Vec n))
   meas_A : Measurable (fun p : ℝ × Ω => A_t p.1 p.2)
   meas_L : Measurable (fun p : ℝ × Ω => L_t p.1 p.2)
   meas_S : Measurable (fun p : ℝ × Ω => S_t p.1 p.2)
-  -- Generic classical multidimensional Itô's formula for ANY `C²` function `Φ : EldanState n → ℝ`
-  -- applied to Eldan's local semimartingale `(3.3)–(3.4)` stopped at `τ = τ_k k` or
-  -- `τ = min (τ_k k) (σ_b b_lvl)`:
+  -- Stopped generator identity in expectation for every C² test on the state space.
   ito_formula :
     ∀ (x : Vec n), x ∈ K →
     ∀ (τ : Ω → ℝ≥0∞),
@@ -291,8 +288,9 @@ def StochasticLocalizationInput : Prop :=
 
 /-- Bundle of the five external published and classical inputs used in §§2–3 (and hence
 downstream in §§4–10): Liu–Sun–Xiong v2, Klartag–Lehec / Klartag, Letwin, classical convex
-boundary calculus (`ConvexBoundaryGeometry`), and local Eldan / Song–Zhang v3 stochastic
-localization SDEs with `C²` Itô's formula (`StochasticLocalizationInput`). -/
+boundary calculus (`ConvexBoundaryGeometry`), and measurable Eldan / Song–Zhang v3 localization
+states with stopped inequalities and `C²` generator identities in expectation
+(`StochasticLocalizationInput`). No pathwise stochastic equation is assumed. -/
 structure PublishedInputs : Type 1 where
   lsx : LiuSunXiongInput
   kl : KlartagLehecInput

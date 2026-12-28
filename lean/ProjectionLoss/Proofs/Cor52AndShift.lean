@@ -118,7 +118,7 @@ private theorem l1_shift_unimodal {φ : ℝ → ℝ} {M z₀ : ℝ}
       Set.Iic_union_Ioc_eq_Iic (by linarith)
     rw [← setIntegral_union hdisj measurableSet_Ioc hint_abs.integrableOn hint_abs.integrableOn,
       hunion]
-  -- Piece 1: `z ≤ z₀ - s` => `φ(z) ≤ φ(z + s)`, integral = `∫_{Ioc (z₀ - s) z₀} φ ≤ M * s`
+  -- `z ≤ z₀ - s` => `φ(z) ≤ φ(z + s)`, integral = `∫_{Ioc (z₀ - s) z₀} φ ≤ M * s`
   have h1 : (∫ z in Set.Iic (z₀ - s), |φ (z + s) - φ z|) ≤ M * s := by
     have heq : (∫ z in Set.Iic (z₀ - s), |φ (z + s) - φ z|) =
         ∫ z in Set.Iic (z₀ - s), (φ (z + s) - φ z) := by
@@ -152,7 +152,7 @@ private theorem l1_shift_unimodal {φ : ℝ → ℝ} {M z₀ : ℝ}
       _ = M * s := by
           rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioc,
             show z₀ - (z₀ - s) = s by ring, ENNReal.toReal_ofReal hs.le, mul_comm]
-  -- Piece 2: `z ∈ Ioc (z₀ - s) z₀` => `|φ(z + s) - φ(z)| ≤ M`, integral `≤ M * s`
+  -- `z ∈ Ioc (z₀ - s) z₀` => `|φ(z + s) - φ(z)| ≤ M`, integral `≤ M * s`
   have h2 : (∫ z in Set.Ioc (z₀ - s) z₀, |φ (z + s) - φ z|) ≤ M * s := by
     calc (∫ z in Set.Ioc (z₀ - s) z₀, |φ (z + s) - φ z|)
         ≤ ∫ _z in Set.Ioc (z₀ - s) z₀, M := by
@@ -164,7 +164,7 @@ private theorem l1_shift_unimodal {φ : ℝ → ℝ} {M z₀ : ℝ}
       _ = M * s := by
           rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioc,
             show z₀ - (z₀ - s) = s by ring, ENNReal.toReal_ofReal hs.le, mul_comm]
-  -- Piece 3: `z > z₀` => `φ(z + s) ≤ φ(z)`, integral = `∫_{Ioc z₀ (z₀ + s)} φ ≤ M * s`
+  -- `z > z₀` => `φ(z + s) ≤ φ(z)`, integral = `∫_{Ioc z₀ (z₀ + s)} φ ≤ M * s`
   have h3 : (∫ z in Set.Ioi z₀, |φ (z + s) - φ z|) ≤ M * s := by
     have heq : (∫ z in Set.Ioi z₀, |φ (z + s) - φ z|) =
         ∫ z in Set.Ioi z₀, (φ z - φ (z + s)) := by

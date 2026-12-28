@@ -7,12 +7,14 @@
     "ProjectionLoss.thm_4_1",
     "ProjectionLoss.thm_5_1_rotated",
     "ProjectionLoss.cor_5_2",
+    "ProjectionLoss.prop_5_3",
     "ProjectionLoss.thm_6_2",
     "ProjectionLoss.thm_7_1",
     "ProjectionLoss.thm_8_1",
     "ProjectionLoss.prop_8_2",
     "ProjectionLoss.thm_9_1",
-    "ProjectionLoss.thm_10_1"
+    "ProjectionLoss.thm_10_1",
+    "ProjectionLoss.intro_modulus_order"
   ],
   "permitted_axioms": [
     "propext",

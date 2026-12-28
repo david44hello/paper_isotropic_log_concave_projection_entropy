@@ -1072,7 +1072,7 @@ theorem fiberMoment_upper {d k : ℕ} (hk : 1 ≤ k) {K : Set (Vec d × Vec k)}
     rw [hsplit, lintegral_union measurableSet_Ioi (Set.Ioc_disjoint_Ioi le_rfl),
       ENNReal.ofReal_add (by positivity) (by positivity)]
     refine add_le_add ?_ ?_
-    · -- Piece 1: `t ∈ Ioc 0 e`, `q t ≤ 1`
+    · -- `t ∈ Ioc 0 e`, `q t ≤ 1`
       calc (∫⁻ t in Set.Ioc 0 (Real.exp 1), ENNReal.ofReal ((N : ℝ) * t ^ (N - 1) * q t))
           ≤ ∫⁻ t in Set.Ioc 0 (Real.exp 1), ENNReal.ofReal ((N : ℝ) * t ^ (N - 1)) := by
             refine setLIntegral_mono' measurableSet_Ioc fun t ht => ENNReal.ofReal_le_ofReal ?_
@@ -1091,7 +1091,7 @@ theorem fiberMoment_upper {d k : ℕ} (hk : 1 ≤ k) {K : Set (Vec d × Vec k)}
               intervalIntegral.integral_const_mul, integral_pow]
             have hcast : ((N - 1 : ℕ) : ℝ) + 1 = (N : ℝ) := by exact_mod_cast hN_eq
             rw [hN_eq, zero_pow (by omega), sub_zero, hcast, mul_div_cancel₀ _ (by positivity)]
-    · -- Piece 2: `t > e`, `q t ≤ exp(-k t / e)`
+    · -- `t > e`, `q t ≤ exp(-k t / e)`
       set a : ℝ := (k : ℝ) / Real.exp 1
       have ha : 0 < a := div_pos hkreal (Real.exp_pos 1)
       calc (∫⁻ t in Set.Ioi (Real.exp 1), ENNReal.ofReal ((N : ℝ) * t ^ (N - 1) * q t))

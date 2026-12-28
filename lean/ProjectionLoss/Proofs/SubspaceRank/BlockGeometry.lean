@@ -1442,7 +1442,7 @@ theorem blockBody_estimates (m' : ℕ) {a : ℝ} (ha : 0 ≤ a)
               · exact h.1
               · exact h.1))
           (.of_forall fun _ => sq_nonneg _) (Eventually.of_forall hQ_cov)
-      -- Wait: use `setIntegral_union_le` via indicator inequality `1_{Q_yz} ≤ 1_{body} + 1_{Cut1} + 1_{Cut2}`!
+      -- Bound the indicator by the sum over the body and the two cuts.
       have hpt : ∀ p : Vec m' × ℝ,
           Q_yz.indicator (fun p => p.2 ^ 2) p ≤
             (blockBody m' a).indicator (fun p => p.2 ^ 2) p +

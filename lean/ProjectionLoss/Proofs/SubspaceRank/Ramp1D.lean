@@ -488,7 +488,7 @@ theorem integral_S'_1d_eq {l r a t : ℝ} (ha : 0 < a) (hL : 2 * a ≤ r - l)
     continuous_const.mul (continuous_const.max (continuous_const.min
       (((continuous_id.sub continuous_const).add continuous_const).min
         (continuous_const.sub continuous_id))))
-  -- Piece 1 integral on `[l - a, u]` for `l - a ≤ u ≤ l + a`:
+  -- Integral on `[l - a, u]` for `l - a ≤ u ≤ l + a`:
   have hpiece1 : ∀ u : ℝ, l - a ≤ u → u ≤ l + a →
       (∫ z' in (l - a)..u, S'_1d l r a z') = u + (l + a - u) ^ 2 / (4 * a) - l := by
     intro u hu1 hu2
@@ -521,7 +521,7 @@ theorem integral_S'_1d_eq {l r a t : ℝ} (ha : 0 < a) (hL : 2 * a ≤ r - l)
     dsimp only [F1]
     have hbase : l - a + (l + a - (l - a)) ^ 2 / (4 * a) = l := by field_simp [ha.ne']; ring
     rw [hbase]
-  -- Piece 2 integral on `[l + a, u]` for `l + a ≤ u ≤ r - a`:
+  -- Integral on `[l + a, u]` for `l + a ≤ u ≤ r - a`:
   have hpiece2 : ∀ u : ℝ, l + a ≤ u → u ≤ r - a →
       (∫ z' in (l + a)..u, S'_1d l r a z') = u - (l + a) := by
     intro u hu1 hu2
@@ -533,7 +533,7 @@ theorem integral_S'_1d_eq {l r a t : ℝ} (ha : 0 < a) (hL : 2 * a ≤ r - l)
       have h2 : 2 * a ≤ r + a - z' := by linarith [hz'.2]
       rw [min_eq_left (le_min h1 h2), max_eq_right (by positivity), inv_mul_cancel₀ (by positivity)]
     rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const, smul_eq_mul, mul_one]
-  -- Piece 3 integral on `[r - a, u]` for `r - a ≤ u ≤ r + a`:
+  -- Integral on `[r - a, u]` for `r - a ≤ u ≤ r + a`:
   have hpiece3 : ∀ u : ℝ, r - a ≤ u → u ≤ r + a →
       (∫ z' in (r - a)..u, S'_1d l r a z') = u - (u - (r - a)) ^ 2 / (4 * a) - (r - a) := by
     intro u hu1 hu2
